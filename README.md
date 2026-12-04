@@ -67,7 +67,7 @@ Every sibling is built on the same architecture — a static site, accession-fir
 
 ---
 
-## 🌊 The name
+## 🌊 The namee
 
 > ***abyss*** (n.) — *an immeasurably deep gulf or great space.*
 
