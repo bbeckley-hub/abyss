@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Downloads — ABYSS</title>
-<meta name="description" content="Download the complete ABYSS data — Pasteur MLST, international clone, capsule typing, AMR, virulence, plasmid, and epidemiological metadata for Acinetobacter baumannii.">
+<meta name="description" content="Download the complete ABYSS data — the merged master table, Pasteur MLST, international clone, Kaptive capsule typing, AMR, virulence, plasmid replicons, and epidemiological metadata for Acinetobacter baumannii.">
 <style>
 
 :root {
@@ -149,6 +149,8 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
     border-bottom:1px solid #f1f5f9; vertical-align:middle; }
 .dl-table tbody tr:hover td { background:#f0fdfa; }
 .dl-table tbody tr:last-child td { border-bottom:none; }
+.dl-table tr.master-row td { background:linear-gradient(90deg,#f0fdfa 0%,#ffffff 70%);
+    border-top:2px solid #99f6e4; border-bottom:2px solid #99f6e4; }
 .dl-fname { font-family:'SF Mono',Monaco,monospace;
     font-weight:700; color:var(--navy); font-size:0.86em; }
 .dl-desc { color:#475569; font-size:0.88em; line-height:1.5; }
@@ -195,6 +197,11 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
     text-decoration:none;
     border-bottom:1px dotted var(--accent-dark); }
 .note-block a:hover { color:#065f46; }
+.static-note { background:linear-gradient(135deg,#fef3c7 0%,#fffbeb 100%);
+    border-left:6px solid #d97706; color:#78350f; }
+.static-note h3 { color:#92400e; }
+.static-note code { border-color:rgba(217,119,6,0.25); }
+.static-note a { color:#92400e; border-bottom-color:#92400e; }
 
 /* ── Footer ── */
 .argus-footer { background:var(--navy); color:#94a3b8;
@@ -249,8 +256,11 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
 <a href="pages/plasmid.html">Plasmid</a>
 <a href="statistics.html">Statistics</a>
 <a href="geography.html">Geography</a>
+<a href="trends.html">Trends</a>
+<a href="compare.html">Compare</a>
 <a href="lineages.html">Lineages</a>
 <a href="downloads.html" class="active">Downloads</a>
+<a href="manual.html">CLI Manual</a>
 <a href="about.html">About</a></div>
 </nav>
 
@@ -259,14 +269,15 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
         <div class="eyebrow">📥 DATA MODULE</div>
         <h1>Downloads</h1>
         <div class="subtitle">
-            The complete ABYSS data layer — every typing module, every gene table,
-            every metadata field. <strong>9 files · 6,108,912 rows</strong>
-            across 5 categories. Gzipped TSVs, ready for pandas, R, or any pipeline.
+            The complete ABYSS data layer — the merged <strong>Master table</strong>,
+            every typing module, every gene table, every metadata field.
+            <strong>12 files · 6,259,751 rows</strong>
+            across 6 categories. Gzipped TSVs, ready for pandas, R, or any pipeline.
         </div>
         <div class="stat-row">
-            <div class="stat-card"><div class="value">9</div><div class="label">Files available</div></div>
-            <div class="stat-card"><div class="value">6,108,912</div><div class="label">Total rows</div></div>
-            <div class="stat-card"><div class="value">20.3 MB</div><div class="label">Compressed size</div></div>
+            <div class="stat-card"><div class="value">12</div><div class="label">Files available</div></div>
+            <div class="stat-card"><div class="value">6,259,751</div><div class="label">Total rows</div></div>
+            <div class="stat-card"><div class="value">25.0 MB</div><div class="label">Compressed size</div></div>
             <div class="stat-card"><div class="value">TSV(.gz)</div><div class="label">Format</div></div>
         </div>
     </div>
@@ -282,12 +293,12 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
         <div class="bulk-info">
             <h3>📦 Download everything in one click</h3>
             <p>
-                9 files · 6,108,912 total rows ·
-                <strong>18.6 MB</strong> as a single archive
+                12 files · 6,259,751 total rows ·
+                <strong>23.3 MB</strong> as a single archive
             </p>
         </div>
         <div class="bulk-actions">
-            <a class="bulk-btn primary" href="data/abyss_data_all.zip" download>📦 Download all (18.6 MB)</a>
+            <a class="bulk-btn primary" href="data/abyss_data_all.zip" download>📦 Download all (23.3 MB)</a>
             <a class="bulk-btn secondary" href="#files">⬇ Pick individual files</a>
         </div>
     </div>
@@ -296,31 +307,8 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
     <div id="files">
 <div class="category-block">
     <div class="section-head">
-        <span class="ico">🧬</span>
-        <h2>Typing</h2>
-        <span class="count">2 of 2 files</span>
-    </div>
-    <table class="dl-table">
-        <thead>
-            <tr>
-                <th>File</th>
-                <th>Description</th>
-                <th style="text-align:right;">Rows</th>
-                <th style="text-align:right;">Size (.gz)</th>
-                <th>Download</th>
-            </tr>
-        </thead>
-        <tbody>
-<tr><td class="dl-fname">mlst_all.tsv</td><td class="dl-desc">One row per accession: Pasteur ST, international clone (IC), OXA-51 variant, full allele profile</td><td class="dl-rows">48,038</td><td class="dl-size">356.4 KB</td><td><a class="dl-btn" href="data/mlst_all.tsv.gz" download>⬇ Download</a></td></tr>
-<tr><td class="dl-fname">capsule_all.tsv</td><td class="dl-desc">Kaptive 3 KL and OCL calls per accession, with country/source/year context</td><td class="dl-rows">48,038</td><td class="dl-size">291.7 KB</td><td><a class="dl-btn" href="data/capsule_all.tsv.gz" download>⬇ Download</a></td></tr>
-        </tbody>
-    </table>
-</div>
-
-<div class="category-block">
-    <div class="section-head">
-        <span class="ico">📋</span>
-        <h2>Metadata</h2>
+        <span class="ico">🌊</span>
+        <h2>Master</h2>
         <span class="count">1 of 1 files</span>
     </div>
     <table class="dl-table">
@@ -334,7 +322,54 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
             </tr>
         </thead>
         <tbody>
-<tr><td class="dl-fname">abyss_metadata.tsv</td><td class="dl-desc">Country, isolation source, host, collection year, strain, assembly level — one row per accession</td><td class="dl-rows">59,160</td><td class="dl-size">849.1 KB</td><td><a class="dl-btn" href="data/abyss_metadata.tsv.gz" download>⬇ Download</a></td></tr>
+<tr class="master-row"><td class="dl-fname">abyss_all.tsv</td><td class="dl-desc">One row per genome, 44 columns: Pasteur ST + IC + OXA-51 variant, Oxford ST, full Pasteur/Oxford allele profiles, Kaptive KL and OCL calls (locus, name, confidence, coverage, identity), ST-KL:OCL combo, ksk/kso keys, typing coverage (e.g. 4/4), full epidemiological metadata (country, region, continent, source, host, strain, year), and assembly QC (length, contigs, N50, GC, CheckM). GCA-keyed.</td><td class="dl-rows">59,166</td><td class="dl-size">2.1 MB</td><td><a class="dl-btn" href="data/abyss_all.tsv.gz" download>⬇ Download</a></td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="category-block">
+    <div class="section-head">
+        <span class="ico">🧬</span>
+        <h2>Typing</h2>
+        <span class="count">3 of 3 files</span>
+    </div>
+    <table class="dl-table">
+        <thead>
+            <tr>
+                <th>File</th>
+                <th>Description</th>
+                <th style="text-align:right;">Rows</th>
+                <th style="text-align:right;">Size (.gz)</th>
+                <th>Download</th>
+            </tr>
+        </thead>
+        <tbody>
+<tr><td class="dl-fname">mlst_all.tsv</td><td class="dl-desc">One row per accession: Pasteur ST, international clone (IC), OXA-51 variant, full Pasteur allele profile, Oxford ST and allele profile</td><td class="dl-rows">59,164</td><td class="dl-size">429.8 KB</td><td><a class="dl-btn" href="data/mlst_all.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">kaptive_all.tsv</td><td class="dl-desc">One row per accession: KL locus/name, KL confidence/coverage/identity, OCL locus/name, OCL confidence/coverage/identity</td><td class="dl-rows">53,314</td><td class="dl-size">407.3 KB</td><td><a class="dl-btn" href="data/kaptive_all.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">st_ic_oxa_lookup.tsv</td><td class="dl-desc">Compact lookup linking each Pasteur ST to its international clone and OXA-51 variant, with genome counts</td><td class="dl-rows">191</td><td class="dl-size">2.3 KB</td><td><a class="dl-btn" href="data/st_ic_oxa_lookup.tsv.gz" download>⬇ Download</a></td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="category-block">
+    <div class="section-head">
+        <span class="ico">📋</span>
+        <h2>Metadata</h2>
+        <span class="count">2 of 2 files</span>
+    </div>
+    <table class="dl-table">
+        <thead>
+            <tr>
+                <th>File</th>
+                <th>Description</th>
+                <th style="text-align:right;">Rows</th>
+                <th style="text-align:right;">Size (.gz)</th>
+                <th>Download</th>
+            </tr>
+        </thead>
+        <tbody>
+<tr><td class="dl-fname">abyss_metadata.tsv</td><td class="dl-desc">Country, isolation source, host, collection year, strain, assembly level, sequencing tech, CheckM completeness/contamination — one row per accession (GCF-preferred accessions)</td><td class="dl-rows">59,160</td><td class="dl-size">1.5 MB</td><td><a class="dl-btn" href="data/abyss_metadata.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">AB_59160.tsv</td><td class="dl-desc">NCBI paired-assembly manifest: maps every GCA_ accession to its GCF_ twin and vice versa — use it to join the GCA-keyed master/gene tables to GCF-keyed metadata</td><td class="dl-rows">75,080</td><td class="dl-size">1.7 MB</td><td><a class="dl-btn" href="data/AB_59160.tsv.gz" download>⬇ Download</a></td></tr>
         </tbody>
     </table>
 </div>
@@ -356,8 +391,8 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
             </tr>
         </thead>
         <tbody>
-<tr><td class="dl-fname">amr_all.tsv</td><td class="dl-desc">One row per (accession × gene): gene, num hits, best identity, class</td><td class="dl-rows">440,802</td><td class="dl-size">1.6 MB</td><td><a class="dl-btn" href="data/amr_all.tsv.gz" download>⬇ Download</a></td></tr>
-<tr><td class="dl-fname">amr_gene_freq.tsv</td><td class="dl-desc">One row per gene: num genomes, prevalence %, occurrences</td><td class="dl-rows">463</td><td class="dl-size">3.0 KB</td><td><a class="dl-btn" href="data/amr_gene_freq.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">amr_all.tsv</td><td class="dl-desc">One row per (accession × gene): gene name, num hits, best identity, database</td><td class="dl-rows">440,802</td><td class="dl-size">1.6 MB</td><td><a class="dl-btn" href="data/amr_all.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">amr_gene_freq.tsv</td><td class="dl-desc">One row per gene: num genomes carrying it, prevalence %, total occurrences</td><td class="dl-rows">463</td><td class="dl-size">3.0 KB</td><td><a class="dl-btn" href="data/amr_gene_freq.tsv.gz" download>⬇ Download</a></td></tr>
         </tbody>
     </table>
 </div>
@@ -379,8 +414,8 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
             </tr>
         </thead>
         <tbody>
-<tr><td class="dl-fname">vfdb_all.tsv</td><td class="dl-desc">One row per (accession × gene): gene, num hits, VFC class, VF category</td><td class="dl-rows">5,510,501</td><td class="dl-size">17.3 MB</td><td><a class="dl-btn" href="data/vfdb_all.tsv.gz" download>⬇ Download</a></td></tr>
-<tr><td class="dl-fname">vfdb_gene_freq.tsv</td><td class="dl-desc">One row per gene: num genomes, prevalence %, VFC class</td><td class="dl-rows">517</td><td class="dl-size">3.0 KB</td><td><a class="dl-btn" href="data/vfdb_gene_freq.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">vfdb_all.tsv</td><td class="dl-desc">One row per (accession × gene): gene name, num hits, best identity, database (VFDB)</td><td class="dl-rows">5,510,501</td><td class="dl-size">17.3 MB</td><td><a class="dl-btn" href="data/vfdb_all.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">vfdb_gene_freq.tsv</td><td class="dl-desc">One row per gene: num genomes carrying it, prevalence %, total occurrences</td><td class="dl-rows">517</td><td class="dl-size">3.0 KB</td><td><a class="dl-btn" href="data/vfdb_gene_freq.tsv.gz" download>⬇ Download</a></td></tr>
         </tbody>
     </table>
 </div>
@@ -402,8 +437,8 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
             </tr>
         </thead>
         <tbody>
-<tr><td class="dl-fname">plasmid_all.tsv</td><td class="dl-desc">One row per (accession × replicon): gene, num hits, best identity</td><td class="dl-rows">1,307</td><td class="dl-size">7.4 KB</td><td><a class="dl-btn" href="data/plasmid_all.tsv.gz" download>⬇ Download</a></td></tr>
-<tr><td class="dl-fname">plasmid_gene_freq.tsv</td><td class="dl-desc">One row per replicon: num genomes, prevalence %, occurrences</td><td class="dl-rows">86</td><td class="dl-size">968 B</td><td><a class="dl-btn" href="data/plasmid_gene_freq.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">plasmid_all.tsv</td><td class="dl-desc">One row per (accession × replicon): replicon name, num hits, best identity, database (PlasmidFinder)</td><td class="dl-rows">1,307</td><td class="dl-size">7.4 KB</td><td><a class="dl-btn" href="data/plasmid_all.tsv.gz" download>⬇ Download</a></td></tr>
+<tr><td class="dl-fname">plasmid_gene_freq.tsv</td><td class="dl-desc">One row per replicon: num genomes carrying it, prevalence %, total occurrences</td><td class="dl-rows">86</td><td class="dl-size">968 B</td><td><a class="dl-btn" href="data/plasmid_gene_freq.tsv.gz" download>⬇ Download</a></td></tr>
         </tbody>
     </table>
 </div>
@@ -414,21 +449,29 @@ main { max-width:1400px; margin:0 auto; padding:32px 32px 60px; }
     <div class="note-block">
         <h3>📖 How to use these files</h3>
         <p>Every file is a gzipped TSV. Decompress and open with pandas, R, or the command line:</p>
-<pre>gunzip mlst_all.tsv.gz
-head -5 mlst_all.tsv</pre>
-        <p>Or read directly from Python without decompressing — pandas handles <code>.gz</code> automatically:</p>
+<pre>gunzip abyss_all.tsv.gz
+head -2 abyss_all.tsv | cut -f1-10</pre>
+        <p>Or read directly from Python without decompressing — pandas handles <code>.gz</code> automatically. The <strong>Master table</strong> already contains everything joined, so most analyses need just one file:</p>
 <pre>import pandas as pd
 
-mlst  = pd.read_csv("mlst_all.tsv.gz",    sep="\t")
-caps  = pd.read_csv("capsule_all.tsv.gz", sep="\t")
+master = pd.read_csv("abyss_all.tsv.gz", sep="\t")
+
+# IC2 genomes carrying OXA-66 from bloodstream infections, 2015 onwards
+df = master[(master["mlst_ic"] == "IC2")
+            & (master["oxa_variant"] == "OXA-66")
+            & (master["source"] == "blood")]
+df[["accession", "combo", "country", "year"]].head()
+
+# Complete capsule-K / O calls per typing_coverage status
+master["combo"].value_counts().head(10)</pre>
+
+        <p>Prefer to build the join yourself? The module tables share the accession key:</p>
+<pre>mlst  = pd.read_csv("mlst_all.tsv.gz",    sep="\t")
+kapt  = pd.read_csv("kaptive_all.tsv.gz", sep="\t")
 meta  = pd.read_csv("abyss_metadata.tsv.gz", sep="\t")
 
-# Join typing + capsule + metadata on accession
-df = (mlst.merge(caps, on="accession", how="left")
-          .merge(meta, on="accession", how="left"))
-
-# IC2 genomes with OXA-23 from bloodstream infections
-df[(df["IC"] == "IC2") & (df["source"] == "blood")].head()</pre>
+df = (mlst.merge(kapt, on="Accession", how="left")
+          .merge(meta, left_on="Accession", right_on="accession", how="left"))</pre>
 
         <h3>🧬 Long-format gene tables</h3>
         <p>
@@ -442,10 +485,22 @@ df[(df["IC"] == "IC2") & (df["source"] == "blood")].head()</pre>
 
         <h3>🔗 GCA ↔ GCF translation</h3>
         <p>
-            Metadata is GCF-preferred; gene tables are GCA-keyed. All joins
-            in this dataset use the numeric accession stem, so they work as-is.
-            If you need to map between NCBI pairs explicitly, use
-            <code>AB_59160.tsv</code> from the ABYSS repository.
+            The Master table and all three gene tables are keyed on <strong>GCA_</strong>
+            accessions; <code>abyss_metadata.tsv</code> is <strong>GCF-preferred</strong>.
+            Joins between them work on the numeric accession stem
+            (<code>GCA_0098139.3</code> ↔ <code>GCF_0098139.3</code> share the stem
+            <code>0098139.3</code>). For explicit, curated translation use
+            <code>AB_59160.tsv</code> — it is included above and maps every
+            GCA↔GCF pair in both directions.
+        </p>
+
+        <h3>🧰 Need something we don't host?</h3>
+        <p>
+            These tables are a <strong>static snapshot</strong> — see the notice below.
+            If you need genes, panels, or databases that ABYSS doesn't call, run
+            <strong>ABRicate</strong> yourself against the source genomes:
+            <code>abricate --db card --threads 8 *.fna</code>. See the
+            <a href="about.html">About page</a> for the full workflow, database list, and setup.
         </p>
 
         <h3>📎 Related resources</h3>
@@ -481,20 +536,84 @@ df[(df["IC"] == "IC2") & (df["source"] == "blood")].head()</pre>
 
 </main>
 
+<style>
+/* ── Comprehensive footer v1 (SAURUS layout, teal/white) ── */
+.argus-footer{background:linear-gradient(160deg,#042f2e 0%,#0a1628 100%);color:#a7f3d0;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}
+.argus-footer a{color:#cbd5e1;text-decoration:none;}
+.argus-footer .sf-star{display:inline-block;background:rgba(13,148,136,0.15);border:1px solid rgba(94,234,212,0.35);color:#5eead4;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}
+.argus-footer .sf-star:hover{background:rgba(13,148,136,0.3);}
+.sf-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+.sf-grid{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}
+.sf-logo{font-size:1.55em;font-weight:900;color:#5eead4;letter-spacing:1.5px;margin-bottom:10px;}
+.sf-fullname{color:#e2e8f0;font-weight:600;line-height:1.5;margin-bottom:12px;}
+.sf-mission{color:#94a3b8;margin-bottom:12px;}
+.sf-mission em{color:#cbd5e1;font-style:italic;}
+.sf-affil{color:#64748b;font-size:0.92em;margin-bottom:14px;}
+.sf-head{color:#5eead4;font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(94,234,212,0.2);}
+.sf-col ul{list-style:none;margin:0;padding:0;}
+.sf-col li{margin-bottom:9px;}
+.sf-col a{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}
+.sf-col a:hover{color:#5eead4;border-bottom-color:#5eead4;}
+.sf-band{background:rgba(255,255,255,0.03);border-top:1px solid rgba(94,234,212,0.12);padding:15px 0;}
+.sf-band strong{color:#5eead4;font-weight:800;}
+.sf-band a{color:#5eead4;text-decoration:none;font-weight:600;}
+.sf-band a:hover{text-decoration:underline;}
+.sf-bottom{border-top:1px solid rgba(94,234,212,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}
+.sf-legal{color:#64748b;font-size:0.9em;}
+.sf-legal a{color:#94a3b8;text-decoration:none;}
+.sf-legal a:hover{color:#5eead4;}
+.sf-argus{color:var(--gold);font-weight:800;}
+@media (max-width:900px){.sf-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.sf-grid{grid-template-columns:1fr;}.sf-bottom{flex-direction:column;text-align:center;}}
+</style>
 <footer class="argus-footer">
-    <div class="footer-line full-name">
-        <strong>ABYSS</strong> — Acinetobacter baumannii Yielding Surveillance System
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">ABYSS</div>
+        <div class="sf-fullname">Acinetobacter baumannii Yielding Surveillance System</div>
+        <p class="sf-mission">Over 59,000 publicly sequenced <em>A. baumannii</em> genomes —
+        Pasteur MLST, Kaptive&nbsp;3 K-locus/OCL capsule typing, and a curated AMR gene layer,
+        queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/abyss">⭐ Star the ABYSS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">🛠️ Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accession access</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-fsspec">ARGUS-fsspec</a> — stream data bundles from anywhere</li>
+          <li><a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a> — HPC typing pipeline</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">📚 Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle</li>
+          <li><a href="https://pubmlst.org/organisms/acinetobacter-baumannii">PubMLST</a> — Pasteur &amp; Oxford MLST</li>
+          <li><a href="https://github.com/klebgenomics/Kaptive">Kaptive 3</a> — KL/OCL · <em>Microb Genom</em> 2025;11(6):001428</li>
+          <li><a href="https://www.mgc.ac.cn/cgi-bin/VFs/v5main.cgi">VFDB</a> — virulence factors</li>
+          <li><a href="https://cge.food.dtu.dk/services/PlasmidFinder/">PlasmidFinder (CGE)</a> — plasmid replicons</li>
+          <li>Gene annotations: Shelenkov et al. (2024)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">✉️ Cite &amp; Contact</div>
+        <ul>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/abyss/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-line">
-        Part of the <strong style="color:#d4af37;">ARGUS</strong> family ·
-        University of Ghana Medical School · MIT License
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — ABYSS is an independent, unfunded project, developed and maintained by a single author. Part of the <span class="sf-argus">ARGUS</span> family.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/abyss/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data updated 2026-12-04</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
     </div>
-    <div class="footer-line">
-        Data updated 2026-10-13 14:57:48 ·
-        <a href="https://github.com/bbeckley-hub/abyss">GitHub</a> ·
-        <a href="about.html">About</a> ·
-        <a href="mailto:brownbeckley94@gmail.com">Contact</a>
-    </div>
+  </div>
 </footer>
 
 </body>

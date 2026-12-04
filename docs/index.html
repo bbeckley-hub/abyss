@@ -58,9 +58,9 @@ body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-seri
     padding:6px 16px; border-radius:20px;
     background:rgba(94,234,212,0.15); border:1px solid rgba(94,234,212,0.3);
     margin-bottom:22px; }
-.hero h1 { font-size:4.2em; font-weight:900; color:var(--gold);
+.hero h1 { font-size:4.2em; font-weight:900; color:white;
     letter-spacing:3px; margin-bottom:8px; line-height:1;
-    text-shadow:0 4px 32px rgba(212,175,55,0.35); }
+    text-shadow:0 4px 32px rgba(13,148,136,0.45); }
 .hero .hero-tagline { font-size:1.3em; color:#cbd5e1;
     margin-bottom:20px; font-weight:400; letter-spacing:0.2px; }
 .hero .hero-desc { font-size:1.05em; color:#94a3b8;
@@ -195,7 +195,7 @@ body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-seri
     background-image:radial-gradient(circle,rgba(56,189,248,0.18) 1px,transparent 1px);
     background-size:32px 32px; opacity:0.5; pointer-events:none; }
 .featured-card .fc-badge { position:absolute; top:20px; right:24px;
-    background:var(--gold); color:var(--navy);
+    background:var(--accent); color:white;
     padding:5px 14px; border-radius:14px;
     font-size:0.72em; font-weight:900;
     letter-spacing:0.8px; text-transform:uppercase; z-index:2; }
@@ -211,17 +211,17 @@ body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-seri
 .featured-card .fc-stats { display:flex; flex-wrap:wrap; gap:22px;
     font-size:0.92em; color:#e0f2fe; }
 .featured-card .fc-stats > span { display:inline-flex; align-items:baseline; gap:6px; }
-.featured-card .fc-stats strong { color:var(--gold); font-size:1.3em; font-weight:900;
+.featured-card .fc-stats strong { color:white; font-size:1.3em; font-weight:900;
     font-family:'SF Mono',Monaco,monospace; line-height:1;
     font-variant-numeric:tabular-nums; }
 .featured-card .fc-cta { position:relative; z-index:1;
-    background:var(--gold); color:var(--navy);
+    background:var(--accent); color:white;
     padding:16px 28px; border-radius:12px;
     text-decoration:none; font-weight:800; font-size:1em;
     flex-shrink:0; transition:all 0.2s;
-    box-shadow:0 8px 24px rgba(212,175,55,0.4); white-space:nowrap; }
+    box-shadow:0 8px 24px rgba(13,148,136,0.4); white-space:nowrap; }
 .featured-card .fc-cta:hover { transform:translateX(4px);
-    box-shadow:0 12px 32px rgba(212,175,55,0.6); background:#e0bc47; }
+    box-shadow:0 12px 32px rgba(13,148,136,0.6); background:#0f766e; }
 
 /* ─── How-to ─── */
 .howto-grid { display:grid;
@@ -243,15 +243,15 @@ body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-seri
     padding:48px 32px 40px; color:white;
     position:relative; overflow:hidden; }
 .argus-strip-section::before { content:''; position:absolute; inset:0;
-    background-image:radial-gradient(circle,rgba(212,175,55,0.1) 1px,transparent 1px);
+    background-image:radial-gradient(circle,rgba(13,148,136,0.12) 1px,transparent 1px);
     background-size:32px 32px; opacity:0.4; pointer-events:none; }
 .argus-strip-inner { max-width:1300px; margin:0 auto;
     position:relative; z-index:1; }
 .argus-strip-head { display:flex; align-items:center; gap:16px;
     margin-bottom:22px; padding-bottom:16px;
-    border-bottom:2px solid rgba(212,175,55,0.25); }
+    border-bottom:2px solid rgba(13,148,136,0.35); }
 .argus-strip-head .eye { font-size:2.4em; line-height:1;
-    filter:drop-shadow(0 0 14px rgba(212,175,55,0.6)); }
+    filter:drop-shadow(0 0 14px rgba(13,148,136,0.6)); }
 .argus-strip-head .txt h3 { color:var(--gold); font-size:1.5em;
     font-weight:900; letter-spacing:2px; margin-bottom:2px; }
 .argus-strip-head .txt p { color:#94a3b8; font-size:0.85em; letter-spacing:0.3px; }
@@ -265,12 +265,12 @@ body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-seri
     transition:all 0.2s; text-align:center; cursor:default; }
 a.argus-mini { cursor:pointer; }
 .argus-mini:hover { background:rgba(255,255,255,0.09);
-    border-color:var(--pc,#d4af37); transform:translateY(-2px); }
+    border-color:var(--pc,var(--accent)); transform:translateY(-2px); }
 .argus-mini.current { background:rgba(13,148,136,0.15);
     border-color:rgba(13,148,136,0.55); }
 .argus-mini .am-emoji { font-size:1.5em; line-height:1; }
 .argus-mini .am-name { font-weight:900; font-size:0.82em;
-    letter-spacing:0.8px; color:var(--pc,#d4af37); }
+    letter-spacing:0.8px; color:var(--pc,var(--accent)); }
 .argus-mini .am-pathogen { font-size:0.68em; color:#94a3b8; font-style:italic; }
 
 /* ─── Cite ─── */
@@ -321,6 +321,98 @@ a.argus-mini { cursor:pointer; }
     .quote-banner .quote-inner { min-height:130px; }
 }
 
+
+.waaw-ribbon { background:linear-gradient(90deg,#0c1e3d 0%,#1e3a8a 25%,#134e4a 50%,#1e3a8a 75%,#0c1e3d 100%);
+    background-size:200% 100%; animation:waaw-sweep 8s ease-in-out infinite;
+    color:white; padding:11px 32px; display:flex; align-items:center; gap:14px;
+    font-size:0.88em; position:relative; border-bottom:1px solid rgba(245,158,11,0.3); z-index:99; }
+@keyframes waaw-sweep { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+.waaw-ribbon-icon { font-size:1.4em; line-height:1; flex-shrink:0; }
+.waaw-ribbon-text { flex:1; color:#e0f2fe; font-weight:500; line-height:1.4; }
+.waaw-ribbon-text strong { color:#fbbf24; font-weight:800; }
+.waaw-ribbon-text em { color:#fde68a; font-style:normal; font-weight:600; }
+.waaw-ribbon-cta { color:#fbbf24; text-decoration:none; font-weight:700; font-size:0.95em;
+    padding:6px 14px; border-radius:6px; background:rgba(251,191,36,0.1);
+    border:1px solid rgba(251,191,36,0.3); white-space:nowrap; flex-shrink:0; }
+.waaw-ribbon-cta:hover { background:rgba(251,191,36,0.2); }
+.waaw-ribbon-close { background:transparent; border:none; color:#94a3b8; font-size:1.6em;
+    line-height:1; cursor:pointer; padding:0 4px; flex-shrink:0; }
+.waaw-ribbon-close:hover { color:white; }
+.waaw-ribbon.hidden { display:none; }
+
+.waaw-section { background:radial-gradient(circle at 20% 30%,rgba(251,191,36,0.14) 0%,transparent 55%),
+    radial-gradient(circle at 80% 70%,rgba(13,148,136,0.22) 0%,transparent 55%),
+    linear-gradient(135deg,#0c1e3d 0%,#134e4a 60%,#1e3a8a 100%);
+    color:white; padding:60px 32px; position:relative; overflow:hidden;
+    border-top:3px solid #fbbf24; border-bottom:3px solid #fbbf24; }
+.waaw-inner { max-width:1200px; margin:0 auto; position:relative; z-index:1; }
+.waaw-header { text-align:center; margin-bottom:40px; }
+.waaw-eyebrow { display:inline-flex; gap:8px; font-size:0.82em; font-weight:800;
+    letter-spacing:1.8px; text-transform:uppercase; padding:6px 18px; border-radius:20px;
+    background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.4);
+    color:#fbbf24; margin-bottom:20px; }
+.waaw-header h2 { font-size:2.6em; font-weight:900; color:#fef3c7; margin-bottom:12px;
+    letter-spacing:-0.5px; line-height:1.15; }
+.waaw-header p { font-size:1.1em; color:#cbd5e1; max-width:760px; margin:0 auto; line-height:1.65; }
+.waaw-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:16px; margin-bottom:18px; }
+.waaw-stat { background:rgba(255,255,255,0.06); border:1px solid rgba(251,191,36,0.25);
+    border-radius:12px; padding:20px 22px; text-align:center; transition:all 0.25s;
+    text-decoration:none; color:inherit; position:relative; display:block; }
+.waaw-stat:hover { background:rgba(255,255,255,0.1); border-color:rgba(251,191,36,0.55);
+    transform:translateY(-4px); }
+.waaw-stat .value { font-size:2em; font-weight:900; color:#fbbf24; line-height:1;
+    margin-bottom:6px; font-variant-numeric:tabular-nums; }
+.waaw-stat .label { font-size:0.8em; color:#cbd5e1; text-transform:uppercase;
+    letter-spacing:0.5px; font-weight:600; line-height:1.35; }
+.waaw-stat .label em { font-style:italic; }
+.waaw-stat-tag { position:absolute; top:8px; right:10px; font-size:0.62em; font-weight:800;
+    letter-spacing:0.8px; color:rgba(251,191,36,0.6); }
+.waaw-source { text-align:center; color:#94a3b8; font-size:0.82em; margin-bottom:36px; line-height:1.6; }
+.waaw-source a, .waaw-attribution a { color:#fbbf24; text-decoration:none;
+    border-bottom:1px dotted rgba(251,191,36,0.5); }
+.waaw-mechanism { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:0 auto 36px; max-width:1100px; }
+.waaw-mech-card { background:rgba(255,255,255,0.05); border:1px solid rgba(251,191,36,0.2);
+    border-radius:12px; padding:20px 18px; position:relative; transition:all 0.25s; }
+.waaw-mech-card:hover { background:rgba(255,255,255,0.09); border-color:rgba(251,191,36,0.55);
+    transform:translateY(-4px); }
+.mech-num { position:absolute; top:12px; right:14px; font-size:0.72em; font-weight:900;
+    color:rgba(251,191,36,0.4); font-family:'SF Mono',Monaco,monospace; }
+.mech-icon { font-size:1.8em; line-height:1; display:block; margin-bottom:12px; }
+.mech-title { font-size:1em; font-weight:800; color:#fbbf24; margin-bottom:8px; }
+.mech-body { font-size:0.88em; color:#cbd5e1; line-height:1.6; }
+.mech-body strong { color:#fef3c7; }
+.waaw-body { max-width:820px; margin:0 auto 32px; text-align:center; }
+.waaw-body p { color:#e2e8f0; font-size:1.05em; line-height:1.75; margin-bottom:14px; }
+.waaw-body p strong { color:#fef3c7; }
+.waaw-body p em { color:#fbbf24; font-style:normal; font-weight:600; }
+.waaw-attribution { max-width:1100px; margin:0 auto 28px; text-align:center; color:#94a3b8;
+    font-size:0.82em; line-height:1.6; padding:14px 20px; border-top:1px solid rgba(251,191,36,0.15); }
+.waaw-ctas { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.waaw-cta { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:10px;
+    text-decoration:none; font-weight:700; font-size:0.92em; background:#fbbf24; color:#0c1e3d;
+    box-shadow:0 4px 16px rgba(251,191,36,0.3); transition:all 0.18s; }
+.waaw-cta:hover { background:#fcd34d; transform:translateY(-2px); }
+.waaw-cta.ghost { background:rgba(255,255,255,0.08); color:white;
+    border:1px solid rgba(255,255,255,0.2); box-shadow:none; }
+.waaw-cta.ghost:hover { background:rgba(255,255,255,0.15); }
+@media (prefers-reduced-motion: reduce) {
+    .waaw-ribbon { animation:none !important; }
+    .waaw-stat, .waaw-mech-card, .waaw-cta { transition:none !important; }
+}
+@media (max-width:900px) {
+    .waaw-ribbon { flex-wrap:wrap; padding:10px 20px; }
+    .waaw-section { padding:44px 20px; }
+    .waaw-header h2 { font-size:1.8em; }
+}
+@media (max-width:700px) {
+    .waaw-ribbon-cta { display:none; }
+    .waaw-stats { grid-template-columns:repeat(2,1fr); gap:10px; }
+    .waaw-stat .value { font-size:1.4em; }
+    .waaw-cta { flex:1 1 100%; justify-content:center; }
+}
+
 </style>
 </head>
 <body>
@@ -342,11 +434,24 @@ a.argus-mini { cursor:pointer; }
 <a href="pages/plasmid.html">Plasmid</a>
 <a href="statistics.html">Statistics</a>
 <a href="geography.html">Geography</a>
+<a href="trends.html">Trends</a>
+<a href="compare.html">Compare</a>
 <a href="lineages.html">Lineages</a>
 <a href="downloads.html">Downloads</a>
+<a href="manual.html">CLI Manual</a>
 <a href="about.html">About</a></div>
 </nav>
 
+
+<div class="waaw-ribbon" id="waaw-ribbon">
+    <span class="waaw-ribbon-icon" aria-hidden="true">🌍</span>
+    <span class="waaw-ribbon-text">
+        <strong>World AMR Awareness Week 2026</strong> &middot; November 18&ndash;24
+        &middot; <em>One Health, one action: Prevent AMR now</em>
+    </span>
+    <a class="waaw-ribbon-cta" href="#waaw">See how ABYSS contributes →</a>
+    <button class="waaw-ribbon-close" id="waaw-close" aria-label="Dismiss banner" title="Dismiss">×</button>
+</div>
 <header class="hero">
     <div class="hero-inner">
         <div class="hero-eyebrow">🌊 A. BAUMANNII GENOMIC SURVEILLANCE</div>
@@ -382,6 +487,68 @@ a.argus-mini { cursor:pointer; }
     <div class="stat-coverage" id="stat-coverage"></div>
 </section>
 
+
+<section class="waaw-section" id="waaw">
+    <div class="waaw-inner">
+        <div class="waaw-header">
+            <div class="waaw-eyebrow">🌍 World AMR Awareness Week &middot; November 18&ndash;24, 2026</div>
+            <h2>One Health, one action: Prevent AMR now.</h2>
+            <p>The 2026 campaign theme &mdash; and the reason ABYSS exists. <em>Acinetobacter baumannii</em>
+            thrives where antibiotics are heaviest: the intensive care unit. Surveillance has to follow it there.</p>
+        </div>
+
+        <div class="waaw-stats"><a class="waaw-stat" href="https://www.who.int/news/item/17-05-2024-who-updates-list-of-drug-resistant-bacteria-most-threatening-to-human-health" target="_blank" rel="noopener"><span class="waaw-stat-tag">WHO ↗</span><div class="value">Critical</div><div class="label">WHO priority tier for carbapenem-resistant <em>A. baumannii</em> (BPPL 2024)</div></a><a class="waaw-stat" href="master.html"><div class="value" data-target="59160">59,160</div><div class="label">Public genomes indexed in ABYSS</div></a><a class="waaw-stat" href="geography.html"><div class="value" data-target="122">122</div><div class="label">Countries represented</div></a><a class="waaw-stat" href="lineages.html"><div class="value" data-target="59.3" data-decimals="1" data-suffix="%">59.3%</div><div class="label">Of genomes belong to international clone 2 (IC2)</div></a><a class="waaw-stat" href="pages/mlst.html"><div class="value" data-target="156">156</div><div class="label">OXA-51-like variants observed</div></a><a class="waaw-stat" href="https://www.who.int/publications/i/item/9789240116337" target="_blank" rel="noopener"><span class="waaw-stat-tag">WHO ↗</span><div class="value">1 in 6</div><div class="label">Lab-confirmed bacterial infections resistant worldwide (GLASS 2025)</div></a></div>
+
+        <p class="waaw-source">
+            Sources: <a href="https://www.who.int/news/item/17-05-2024-who-updates-list-of-drug-resistant-bacteria-most-threatening-to-human-health" target="_blank" rel="noopener">WHO Bacterial Priority Pathogens List 2024</a> &middot;
+            <a href="https://www.who.int/publications/i/item/9789240116337" target="_blank" rel="noopener">WHO GLASS 2025 report</a> &middot;
+            dataset figures are computed live from ABYSS.
+        </p>
+
+        <div class="waaw-mechanism">
+            <div class="waaw-mech-card"><span class="mech-num">01</span><span class="mech-icon">🌱</span>
+                <div class="mech-title">Emergence</div>
+                <div class="mech-body">Heavy antibiotic use in ICUs creates <strong>selection pressure</strong>.
+                Susceptible bacteria die, resistant lineages persist and take over.</div></div>
+            <div class="waaw-mech-card"><span class="mech-num">02</span><span class="mech-icon">🔗</span>
+                <div class="mech-title">Spread</div>
+                <div class="mech-body"><em>A. baumannii</em> survives on dry surfaces and equipment, moving between
+                patients and wards. Weak <strong>infection prevention and control</strong> accelerates every link.</div></div>
+            <div class="waaw-mech-card"><span class="mech-num">03</span><span class="mech-icon">⚠️</span>
+                <div class="mech-title">Consequence</div>
+                <div class="mech-body">Carbapenemases such as <strong>OXA-23, OXA-24/40 and OXA-58</strong>, stacked
+                with other mechanisms, leave few treatment options.</div></div>
+            <div class="waaw-mech-card"><span class="mech-num">04</span><span class="mech-icon">🛡️</span>
+                <div class="mech-title">Response</div>
+                <div class="mech-body">Prudent antimicrobial use, high IPC standards &mdash; and genomic
+                surveillance to show <strong>which clones</strong> need those levers, and where.</div></div>
+        </div>
+
+        <div class="waaw-body">
+            <p><em>A. baumannii</em> causes ventilator-associated pneumonia, bloodstream and wound infections,
+            and carbapenem-resistant strains sit in the <strong>critical priority group</strong> of WHO&rsquo;s 2024
+            Bacterial Priority Pathogens List.</p>
+            <p>In ABYSS, <strong>IC2</strong> accounts for <strong>59.3%</strong> of 59,160 genomes.
+            Public genome collections over-represent outbreak and hospital isolates, so read that as
+            <em>what has been sequenced</em>, not true prevalence &mdash; which is exactly why sequencing more,
+            and more widely, matters.</p>
+            <p>GLASS tells us how much resistance exists; genomes tell us <strong>which lineages and carbapenemase
+            genes carry it, and where they are moving</strong>. ABYSS puts 59,160 genomes in any researcher&rsquo;s
+            browser. <em>No install. No login. No cost.</em></p>
+        </div>
+
+        <div class="waaw-attribution">
+            <em>ABYSS is an independent project and is not affiliated with or endorsed by WHO.</em>
+        </div>
+
+        <div class="waaw-ctas">
+            <a class="waaw-cta" href="pages/amr.html">💊 Explore AMR Data</a>
+            <a class="waaw-cta" href="lineages.html">👑 International Clones</a>
+            <a class="waaw-cta ghost" href="geography.html">🌍 Global Distribution</a>
+            <a class="waaw-cta ghost" href="downloads.html">📥 Download Data</a>
+        </div>
+    </div>
+</section>
 <section class="section" id="modules">
     <h2 class="section-title">🧫 Typing modules</h2>
     <p class="section-sub">
@@ -400,7 +567,7 @@ a.argus-mini { cursor:pointer; }
             </div>
             <div class="mc-desc">Sequence types, international clone assignment (IC1–IC12), and OXA-51 variant calls.</div>
             <div class="mc-stat">
-                <span class="mc-stat-num" data-stat-key="unique_st">1,069</span>
+                <span class="mc-stat-num" data-stat-key="unique_st">1,140</span>
                 <span class="mc-stat-lbl">sequence types</span>
                 <span class="mc-arrow">→</span>
             </div>
@@ -415,7 +582,7 @@ a.argus-mini { cursor:pointer; }
             </div>
             <div class="mc-desc">K-locus (KL) and outer-core (OCL) capsule typing — key vaccine and immune-evasion markers.</div>
             <div class="mc-stat">
-                <span class="mc-stat-num" data-stat-key="unique_kl">576</span>
+                <span class="mc-stat-num" data-stat-key="unique_kl">401</span>
                 <span class="mc-stat-lbl">KL types</span>
                 <span class="mc-arrow">→</span>
             </div>
@@ -430,7 +597,7 @@ a.argus-mini { cursor:pointer; }
             </div>
             <div class="mc-desc">Every typing side-by-side with full metadata and a 4/4 coverage indicator per accession.</div>
             <div class="mc-stat">
-                <span class="mc-stat-num" data-stat-key="total">46,914</span>
+                <span class="mc-stat-num" data-stat-key="total">59,160</span>
                 <span class="mc-stat-lbl">accessions</span>
                 <span class="mc-arrow">→</span>
             </div>
@@ -458,7 +625,7 @@ a.argus-mini { cursor:pointer; }
             <div class="mc-desc">Retrieve genomes by resistance determinant — OXA-23, OXA-24/40, OXA-58, NDM, KPC, VIM, IMP.</div>
             <div class="mc-stat">
                 <span class="mc-stat-num" data-stat-key="amr_genes">463</span>
-                <span class="mc-stat-lbl">AMR genes</span>
+                <span class="mc-stat-lbl">AMR genes · 57.4% of genomes</span>
                 <span class="mc-arrow">→</span>
             </div>
         </a>
@@ -473,7 +640,7 @@ a.argus-mini { cursor:pointer; }
             <div class="mc-desc">Search genomes by virulence gene content — adhesins, siderophores, secretion systems.</div>
             <div class="mc-stat">
                 <span class="mc-stat-num" data-stat-key="vfdb_genes">517</span>
-                <span class="mc-stat-lbl">virulence genes</span>
+                <span class="mc-stat-lbl">virulence genes · 57.4% of genomes</span>
                 <span class="mc-arrow">→</span>
             </div>
         </a>
@@ -488,7 +655,7 @@ a.argus-mini { cursor:pointer; }
             <div class="mc-desc">Filter genomes by plasmid replicon content — the vehicles of horizontal carbapenemase transfer.</div>
             <div class="mc-stat">
                 <span class="mc-stat-num" data-stat-key="plasmid_genes">86</span>
-                <span class="mc-stat-lbl">replicon types</span>
+                <span class="mc-stat-lbl">replicon types · 1.0% of genomes</span>
                 <span class="mc-arrow">→</span>
             </div>
         </a>
@@ -513,7 +680,7 @@ a.argus-mini { cursor:pointer; }
             </div>
             <div class="mc-desc">Live donuts, rankings, timelines, and a crosstab explorer for any two dimensions.</div>
             <div class="mc-stat">
-                <span class="mc-stat-num" data-stat-key="total">46,914</span>
+                <span class="mc-stat-num" data-stat-key="total">59,160</span>
                 <span class="mc-stat-lbl">in dataset</span>
                 <span class="mc-arrow">→</span>
             </div>
@@ -528,7 +695,7 @@ a.argus-mini { cursor:pointer; }
             </div>
             <div class="mc-desc">Country, source, host, and collection year — with maps and timelines.</div>
             <div class="mc-stat">
-                <span class="mc-stat-num" data-stat-key="countries">124</span>
+                <span class="mc-stat-num" data-stat-key="countries">122</span>
                 <span class="mc-stat-lbl">countries</span>
                 <span class="mc-arrow">→</span>
             </div>
@@ -605,6 +772,36 @@ a.argus-mini { cursor:pointer; }
     </div>
 </section>
 
+
+<section class="section" id="raw-reads" style="background:linear-gradient(180deg,#ecfeff 0%,#f0f9ff 100%);">
+    <h2 class="section-title">📥 Raw reads &amp; assemblies</h2>
+    <p class="section-sub"><strong>59,160 genomes</strong> carry a BioSample accession and <strong>59,160</strong> a BioProject &mdash; the keys to raw reads in the global SRA consortium (NCBI SRA, ENA, DDBJ). Coverage reflects what is actually deposited &mdash; many assemblies have no
+    associated reads. Use the accession list from any ABYSS page to fetch genomes, or go to the reads.</p>
+    <div class="howto-grid">
+        <div class="howto-card"><h4>📥 SRA Runs</h4>
+            <p>Run accessions (SRR/ERR/DRR) are not stored in ABYSS. Resolve a BioSample to its runs with <code>fastq-dl</code> or the ENA browser. Some BioSamples have several runs.</p></div>
+        <div class="howto-card"><h4>🧪 BioSamples</h4>
+            <p>One BioSample per genome. <code>fastq-dl</code> resolves each sample to its runs automatically.</p></div>
+        <div class="howto-card"><h4>📦 BioProjects (bulk)</h4>
+            <p>Grabs whole projects. These can include non-<em>A. baumannii</em> runs from mixed-species
+            studies &mdash; verify before bulk download.</p></div>
+        <div class="howto-card"><h4>🌍 Assemblies: AllTheBacteria</h4>
+            <p><strong><a href="https://allthebacteria.org/" target="_blank" rel="noopener" style="color:#1e40af;">AllTheBacteria</a></strong>
+            provides <em>uniformly processed</em> assemblies and metadata for millions of public bacterial
+            genomes. Many ABYSS accessions may be there too &mdash; a handy source of plug-and-play FASTAs without
+            downloading reads. Check by accession.</p></div>
+    </div>
+    <div style="margin-top:24px;padding:22px 26px;background:white;border-radius:14px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <h4 style="color:var(--navy);margin-bottom:12px;font-size:1.05em;">🛠️ Retrieval tools</h4>
+        <ul style="margin-left:22px;color:#475569;font-size:0.94em;line-height:1.8;">
+            <li><strong><a href="https://github.com/rpetit3/fastq-dl" target="_blank" rel="noopener" style="color:#1e40af;">fastq-dl</a></strong> &mdash; one command per accession, <code>.fastq.gz</code> output.</li>
+            <li><strong><a href="https://github.com/ncbi/sra-tools" target="_blank" rel="noopener" style="color:#1e40af;">NCBI SRA Toolkit</a></strong> &mdash; <code>prefetch</code> + <code>fasterq-dump</code> with integrity checks.</li>
+            <li><strong><a href="https://www.ncbi.nlm.nih.gov/datasets/" target="_blank" rel="noopener" style="color:#1e40af;">NCBI Datasets</a></strong> &mdash; <code>datasets download genome accession --inputfile list.txt</code> for assemblies.</li>
+        </ul>
+        <p style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.88em;color:#64748b;">
+            Example: <code>fastq-dl --accession SRRXXXXXXX --provider sra --outdir ./fastqs</code></p>
+    </div>
+</section>
 <section class="argus-strip-section">
     <div class="argus-strip-inner">
         <div class="argus-strip-head">
@@ -653,26 +850,90 @@ a.argus-mini { cursor:pointer; }
     </div>
 </section>
 
+<style>
+/* ── Comprehensive footer v1 (SAURUS layout, teal/white) ── */
+.argus-footer{background:linear-gradient(160deg,#042f2e 0%,#0a1628 100%);color:#a7f3d0;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}
+.argus-footer a{color:#cbd5e1;text-decoration:none;}
+.argus-footer .sf-star{display:inline-block;background:rgba(13,148,136,0.15);border:1px solid rgba(94,234,212,0.35);color:#5eead4;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}
+.argus-footer .sf-star:hover{background:rgba(13,148,136,0.3);}
+.sf-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+.sf-grid{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}
+.sf-logo{font-size:1.55em;font-weight:900;color:#5eead4;letter-spacing:1.5px;margin-bottom:10px;}
+.sf-fullname{color:#e2e8f0;font-weight:600;line-height:1.5;margin-bottom:12px;}
+.sf-mission{color:#94a3b8;margin-bottom:12px;}
+.sf-mission em{color:#cbd5e1;font-style:italic;}
+.sf-affil{color:#64748b;font-size:0.92em;margin-bottom:14px;}
+.sf-head{color:#5eead4;font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(94,234,212,0.2);}
+.sf-col ul{list-style:none;margin:0;padding:0;}
+.sf-col li{margin-bottom:9px;}
+.sf-col a{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}
+.sf-col a:hover{color:#5eead4;border-bottom-color:#5eead4;}
+.sf-band{background:rgba(255,255,255,0.03);border-top:1px solid rgba(94,234,212,0.12);padding:15px 0;}
+.sf-band strong{color:#5eead4;font-weight:800;}
+.sf-band a{color:#5eead4;text-decoration:none;font-weight:600;}
+.sf-band a:hover{text-decoration:underline;}
+.sf-bottom{border-top:1px solid rgba(94,234,212,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}
+.sf-legal{color:#64748b;font-size:0.9em;}
+.sf-legal a{color:#94a3b8;text-decoration:none;}
+.sf-legal a:hover{color:#5eead4;}
+.sf-argus{color:var(--gold);font-weight:800;}
+@media (max-width:900px){.sf-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.sf-grid{grid-template-columns:1fr;}.sf-bottom{flex-direction:column;text-align:center;}}
+</style>
 <footer class="argus-footer">
-    <div class="footer-line full-name">
-        <strong>ABYSS</strong> — Acinetobacter baumannii Yielding Surveillance System
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">ABYSS</div>
+        <div class="sf-fullname">Acinetobacter baumannii Yielding Surveillance System</div>
+        <p class="sf-mission">Over 59,000 publicly sequenced <em>A. baumannii</em> genomes —
+        Pasteur MLST, Kaptive&nbsp;3 K-locus/OCL capsule typing, and a curated AMR gene layer,
+        queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/abyss">⭐ Star the ABYSS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">🛠️ Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accession access</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-fsspec">ARGUS-fsspec</a> — stream data bundles from anywhere</li>
+          <li><a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a> — HPC typing pipeline</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">📚 Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle</li>
+          <li><a href="https://pubmlst.org/organisms/acinetobacter-baumannii">PubMLST</a> — Pasteur &amp; Oxford MLST</li>
+          <li><a href="https://github.com/klebgenomics/Kaptive">Kaptive 3</a> — KL/OCL · <em>Microb Genom</em> 2025;11(6):001428</li>
+          <li><a href="https://www.mgc.ac.cn/cgi-bin/VFs/v5main.cgi">VFDB</a> — virulence factors</li>
+          <li><a href="https://cge.food.dtu.dk/services/PlasmidFinder/">PlasmidFinder (CGE)</a> — plasmid replicons</li>
+          <li>Gene annotations: Shelenkov et al. (2024)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">✉️ Cite &amp; Contact</div>
+        <ul>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/abyss/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-line">
-        Part of the <strong style="color:#d4af37;">ARGUS</strong> family ·
-        University of Ghana Medical School · MIT License
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — ABYSS is an independent, unfunded project, developed and maintained by a single author. Part of the <span class="sf-argus">ARGUS</span> family.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/abyss/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data updated 2026-12-04</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
     </div>
-    <div class="footer-line">
-        <a href="https://github.com/bbeckley-hub/abyss">GitHub</a> ·
-        <a href="about.html">About</a> ·
-        <a href="mailto:brownbeckley94@gmail.com">Contact</a> ·
-        Data updated 2026-10-17 13:27:26
-    </div>
+  </div>
 </footer>
 
 <script>
 
-const STATS = {"total": 46914, "countries": 124, "sources": 1218, "hosts": 91, "year_min": 1900, "year_max": 2026, "unique_st": 1069, "unique_ic": 12, "unique_oxa": 156, "unique_kl": 576, "unique_ocl": 57, "ic2": 31511, "ic2_pct": 67.2, "top_st": "ST2", "top_ic": "IC2", "top_kl": "KL2", "top_ocl": "OCL1", "top_oxa": "OXA-66"};
-const QUOTES = [{"text": "Imagination is more important than knowledge.", "author": "Albert Einstein"}, {"text": "Somewhere, something incredible is waiting to be known.", "author": "Carl Sagan"}, {"text": "We are made of star-stuff.", "author": "Carl Sagan"}, {"text": "Extraordinary claims require extraordinary evidence.", "author": "Carl Sagan"}, {"text": "The first principle is that you must not fool yourself — and you are the easiest person to fool.", "author": "Richard Feynman"}, {"text": "Nothing in life is to be feared, it is only to be understood.", "author": "Marie Curie"}, {"text": "If I have seen further, it is by standing on the shoulders of giants.", "author": "Isaac Newton"}, {"text": "Chance favors the prepared mind.", "author": "Louis Pasteur"}, {"text": "The microbe is nothing; the terrain is everything.", "author": "Louis Pasteur"}, {"text": "One sometimes finds what one is not looking for.", "author": "Alexander Fleming"}, {"text": "It is not the strongest of the species that survives, but the one most responsive to change.", "author": "Charles Darwin"}, {"text": "Argus Panoptes never slept. Neither should surveillance.", "author": "Brown Beckley"}, {"text": "IC2 did not become the global clone because we were watching. It became global because we were not.", "author": "Brown Beckley"}, {"text": "Open data saves lives. Surveillance belongs to everyone.", "author": "Brown Beckley"}, {"text": "Where a pathogen comes from is half the story of where it goes next.", "author": "Brown Beckley"}, {"text": "The ICU is the crucible. What survives there tells us what comes next.", "author": "Brown Beckley"}, {"text": "Seven pathogens, one architecture. That is how surveillance scales.", "author": "Brown Beckley"}];
+const STATS = {"total": 59160, "countries": 122, "sources": 1121, "hosts": 84, "year_min": 1900, "year_max": 2026, "unique_st": 1140, "unique_ic": 12, "unique_oxa": 156, "unique_kl": 401, "unique_ocl": 22, "ic2": 35055, "ic2_pct": 59.3, "top_st": "ST2", "top_ic": "IC2", "top_kl": "KL2", "top_ocl": "OCL1", "top_oxa": "OXA-66", "amr_genes": 463, "vfdb_genes": 517, "plasmid_genes": 86, "amr_pct": 57.4, "vfdb_pct": 57.4, "plasmid_pct": 1.0};
+const QUOTES = [{"text": "Imagination is more important than knowledge.", "author": "Albert Einstein"}, {"text": "Somewhere, something incredible is waiting to be known.", "author": "Carl Sagan"}, {"text": "We are made of star-stuff.", "author": "Carl Sagan"}, {"text": "Extraordinary claims require extraordinary evidence.", "author": "Carl Sagan"}, {"text": "The first principle is that you must not fool yourself \u2014 and you are the easiest person to fool.", "author": "Richard Feynman"}, {"text": "Nothing in life is to be feared, it is only to be understood.", "author": "Marie Curie"}, {"text": "If I have seen further, it is by standing on the shoulders of giants.", "author": "Isaac Newton"}, {"text": "Chance favors the prepared mind.", "author": "Louis Pasteur"}, {"text": "The microbe is nothing; the terrain is everything.", "author": "Louis Pasteur"}, {"text": "One sometimes finds what one is not looking for.", "author": "Alexander Fleming"}, {"text": "It is not the strongest of the species that survives, but the one most responsive to change.", "author": "Charles Darwin"}, {"text": "Argus Panoptes never slept. Neither should surveillance.", "author": "Brown Beckley"}, {"text": "IC2 did not become the global clone because we were watching. It became global because we were not.", "author": "Brown Beckley"}, {"text": "Open data saves lives. Surveillance belongs to everyone.", "author": "Brown Beckley"}, {"text": "Where a pathogen comes from is half the story of where it goes next.", "author": "Brown Beckley"}, {"text": "The ICU is the crucible. What survives there tells us what comes next.", "author": "Brown Beckley"}, {"text": "Seven pathogens, one architecture. That is how surveillance scales.", "author": "Brown Beckley"}];
 
 // ── animated counter ──
 function animateNumber(el, target, duration) {
@@ -706,6 +967,9 @@ function animateNumber(el, target, duration) {
         { v: STATS.hosts,        l: 'Host Species',      cls: '' },
         { v: yearRange,          l: 'Collection Years',  cls: 'highlight' },
         { v: STATS.sources,      l: 'Source Categories', cls: '' },
+        { v: STATS.amr_genes,    l: 'AMR Genes',         cls: '' },
+        { v: STATS.vfdb_genes,   l: 'Virulence Genes',   cls: '' },
+        { v: STATS.plasmid_genes,l: 'Replicon Types',    cls: '' },
     ];
 
     const grid = document.getElementById('stats-grid');
@@ -727,7 +991,10 @@ function animateNumber(el, target, duration) {
         '<span><strong>' + STATS.unique_ic + '</strong> international clones</span>' +
         '<span><strong>' + STATS.unique_kl.toLocaleString() + '</strong> KL types</span>' +
         '<span><strong>' + STATS.unique_ocl.toLocaleString() + '</strong> OCL types</span>' +
-        '<span><strong>' + STATS.ic2_pct.toFixed(1) + '%</strong> IC2</span>';
+        '<span><strong>' + STATS.ic2_pct.toFixed(1) + '%</strong> IC2</span>' +
+        '<span><strong>' + STATS.amr_pct.toFixed(1) + '%</strong> carry AMR genes</span>' +
+        '<span><strong>' + STATS.vfdb_pct.toFixed(1) + '%</strong> carry virulence genes</span>' +
+        '<span><strong>' + STATS.plasmid_pct.toFixed(1) + '%</strong> carry plasmid replicons</span>';
 
     const heroTotal = document.getElementById('hero-total');
     if (heroTotal && STATS.total > 0) {
@@ -786,6 +1053,47 @@ function animateNumber(el, target, duration) {
     setInterval(rotate, ROTATE_MS);
 })();
 
+
+(function waawInit() {
+    var rib = document.getElementById('waaw-ribbon');
+    var cl  = document.getElementById('waaw-close');
+    if (rib && cl) {
+        var KEY = 'abyss_waaw_dismissed_2026';
+        try { if (localStorage.getItem(KEY) === '1') rib.classList.add('hidden'); } catch (e) {}
+        cl.addEventListener('click', function () {
+            rib.classList.add('hidden');
+            try { localStorage.setItem(KEY, '1'); } catch (e) {}
+        });
+    }
+    var sec = document.getElementById('waaw');
+    if (!sec) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = sec.querySelectorAll('.waaw-stat .value[data-target]');
+    function run(el) {
+        if (el.dataset.counted === '1') return;
+        el.dataset.counted = '1';
+        var t = parseFloat(el.dataset.target || '0');
+        var dec = parseInt(el.dataset.decimals || '0', 10);
+        var suf = el.dataset.suffix || '';
+        function f(v) { return dec ? v.toFixed(dec) : Math.round(v).toLocaleString(); }
+        if (reduce) { el.textContent = f(t) + suf; return; }
+        var s = performance.now();
+        requestAnimationFrame(function tick(now) {
+            var p = Math.min(1, (now - s) / 1400);
+            var e = 1 - Math.pow(1 - p, 3);
+            el.textContent = f(t * e) + suf;
+            if (p < 1) requestAnimationFrame(tick); else el.textContent = f(t) + suf;
+        });
+    }
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { els.forEach(run); io.disconnect(); }
+            });
+        }, { threshold: 0.15 });
+        io.observe(sec);
+    } else { els.forEach(run); }
+})();
 </script>
 </body>
 </html>

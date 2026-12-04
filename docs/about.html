@@ -27,6 +27,15 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+/* ── Scroll progress bar ── */
+.scroll-progress {
+    position: fixed; top: 0; left: 0;
+    height: 3px; width: 0%;
+    background: linear-gradient(90deg, #0d9488 0%, #14b8a6 50%, #5eead4 100%);
+    z-index: 300; pointer-events: none;
+    box-shadow: 0 0 10px rgba(94,234,212,0.55);
+}
+
 /* ── Nav ── */
 .argus-nav {
     background: var(--navy); color: white; padding: 20px 32px;
@@ -132,7 +141,138 @@ body {
 .quote-banner.fading .quote-author { opacity: 0; transform: translateY(-6px); }
 
 /* ── Main content ── */
-main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
+main { max-width: 1200px; margin: 0 auto; padding: 50px 32px 60px; }
+
+/* ── Layout with TOC ── */
+.about-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 30px;
+    align-items: start;
+}
+.about-content { min-width: 0; }
+.about-toc {
+    position: sticky;
+    top: 140px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 14px;
+    max-height: calc(100vh - 170px);
+    overflow-y: auto;
+}
+.about-toc .toc-title {
+    font-size: 0.72em;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 2px 6px 10px;
+}
+.about-toc .toc-links { display: flex; flex-direction: column; }
+.about-toc .toc-links a {
+    color: #475569;
+    text-decoration: none;
+    font-size: 0.84em;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.35;
+    margin-bottom: 1px;
+}
+.about-toc .toc-links a:hover {
+    background: rgba(13,148,136,0.10);
+    color: var(--navy);
+    transform: translateX(2px);
+}
+.about-toc .toc-links a.active {
+    background: rgba(13,148,136,0.14);
+    color: var(--navy);
+    font-weight: 700;
+    border-left-color: var(--accent);
+}
+.about-section, .argus-panel, .metaphor-panel, .support-section {
+    scroll-margin-top: 115px;
+}
+
+/* ── Reveal on scroll ── */
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.revealed { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .scroll-progress { transition: none; }
+}
+
+/* ── Back to top with progress ring ── */
+.to-top {
+    position: fixed; bottom: 28px; right: 28px;
+    width: 54px; height: 54px; border-radius: 50%;
+    border: none; background: var(--navy); color: #5eead4;
+    cursor: pointer; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(4,47,46,0.35);
+    opacity: 0; visibility: hidden; transform: translateY(14px);
+    transition: opacity 0.25s ease, visibility 0.25s ease,
+                transform 0.25s ease, box-shadow 0.2s ease;
+    z-index: 9999;
+}
+.to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.to-top:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(4,47,46,0.5);
+}
+.to-top svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+}
+.to-top circle { fill: none; stroke-width: 3; }
+.to-top .ring-bg { stroke: rgba(94,234,212,0.15); }
+.to-top .ring-fg { stroke: #5eead4; stroke-linecap: round;
+    transition: stroke-dashoffset 0.1s linear; }
+.to-top .arrow {
+    font-size: 1.25em; font-weight: 900; line-height: 1;
+    position: relative; z-index: 1;
+}
+@media (max-width: 700px) {
+    .to-top { bottom: 18px; right: 16px; width: 48px; height: 48px; }
+}
+
+/* ── Mobile TOC becomes chips ── */
+@media (max-width: 1000px) {
+    .about-layout { grid-template-columns: 1fr; gap: 18px; }
+    .about-toc {
+        position: static;
+        max-height: none;
+        border-radius: 10px;
+    }
+    .about-toc .toc-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .about-toc .toc-links a {
+        border-left: none;
+        background: #f1f5f9;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.8em;
+    }
+    .about-toc .toc-links a.active {
+        background: var(--accent);
+        color: var(--navy);
+    }
+}
 
 .about-section {
     background: var(--card); border-radius: 14px;
@@ -611,6 +751,8 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
 </head>
 <body>
 
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
 <nav class="argus-nav">
     <a class="brand" href="index.html">
         <span class="brand-emoji">🌊</span>
@@ -619,7 +761,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
             <span class="brand-tagline">Acinetobacter baumannii Yielding Surveillance System</span>
         </span>
     </a>
-    <div class="links"><a href="index.html">Home</a><a href="pages/mlst.html">MLST</a><a href="pages/capsule.html">Capsule</a><a href="master.html">Master</a><a href="pages/amr.html">AMR</a><a href="pages/vfdb.html">Virulence</a><a href="pages/plasmid.html">Plasmid</a><a href="statistics.html">Statistics</a><a href="geography.html">Geography</a><a href="lineages.html">Lineages</a><a href="downloads.html">Downloads</a><a href="about.html" class="active">About</a></div>
+    <div class="links"><a href="index.html">Home</a><a href="pages/mlst.html">MLST</a><a href="pages/capsule.html">Capsule</a><a href="master.html">Master</a><a href="pages/amr.html">AMR</a><a href="pages/vfdb.html">Virulence</a><a href="pages/plasmid.html">Plasmid</a><a href="statistics.html">Statistics</a><a href="geography.html">Geography</a><a href="trends.html">Trends</a><a href="compare.html">Compare</a><a href="lineages.html">Lineages</a><a href="downloads.html">Downloads</a><a href="manual.html">CLI Manual</a><a href="about.html" class="active">About</a></div>
 </nav>
 
 <header class="about-hero">
@@ -651,9 +793,28 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
 </section>
 
 <main>
+<div class="about-layout">
+<aside class="about-toc" id="about-toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <nav class="toc-links">
+<a href="#what-is">🌊 What is ABYSS</a>
+<a href="#name">🌑 The name</a>
+<a href="#why">🎯 Why ABYSS</a>
+<a href="#argus">👁️ ARGUS Family</a>
+<a href="#roadmap">🗺️ Roadmap</a>
+<a href="#data-sources">📦 Data Sources</a>
+<a href="#methods">⚙️ Methods & Tools</a>
+<a href="#team">👥 Team</a>
+<a href="#support">⭐ Support</a>
+<a href="#citation">📚 Citation</a>
+<a href="#acknowledgements">🙏 Acknowledgements</a>
+<a href="#contact">📬 Contact</a>
+</nav>
+        </aside>
+<div class="about-content">
 
     <!-- ═══════════ WHAT ═══════════ -->
-    <section class="about-section">
+    <section class="about-section" id="what-is">
         <h2>🌊 What is ABYSS?</h2>
         <p class="lead">
             <strong>ABYSS</strong> (Acinetobacter baumannii Yielding Surveillance System)
@@ -683,7 +844,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ THE ABYSS METAPHOR ═══════════ -->
-    <div class="metaphor-panel">
+    <div class="metaphor-panel" id="name">
         <div class="mp-eyebrow">🌊 The name</div>
         <div class="mp-quote">
             <em>abyss</em> (n.) — <strong>an immeasurably deep gulf or great space.</strong>
@@ -716,7 +877,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </div>
 
     <!-- ═══════════ WHY ═══════════ -->
-    <section class="about-section">
+    <section class="about-section" id="why">
         <h2>🎯 Why ABYSS?</h2>
         <p>
             <em>Acinetobacter baumannii</em> is one of the three or four
@@ -815,7 +976,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ ARGUS FAMILY ═══════════ -->
-    <div class="argus-panel">
+    <div class="argus-panel" id="argus">
         <div class="argus-header">
             <span class="argus-eye">👁️</span>
             <div class="argus-title-block">
@@ -846,7 +1007,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
 <div class="pathogen-card" style="--pc: #475569;"><div class="pc-top"><span class="pc-emoji">🌀</span><span class="pc-name">ENTROPY</span></div><div class="pc-pathogen">Enterobacter</div><span class="pc-status planned">PLANNED</span></div>
         </div>
         <p class="argus-footnote">
-            Status as of 2026-10-13. SAURUS, ECLIPSE, and ABYSS are all
+            Status as of 2026-12-04. SAURUS, ECLIPSE, and ABYSS are all
             live. ABYSS is the first resource to use an epidemiological
             super-group model tuned to the ICU. The remaining pathogens are
             on the roadmap and will ship as their pipelines are built and
@@ -855,7 +1016,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </div>
 
     <!-- ═══════════ ROADMAP ═══════════ -->
-    <section class="about-section">
+    <section class="about-section" id="roadmap">
         <h2>🗺️ Roadmap</h2>
         <p>
             ABYSS is built incrementally toward a single milestone:
@@ -897,7 +1058,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ DATA SOURCES ═══════════ -->
-    <section class="about-section">
+    <section class="about-section" id="data-sources">
         <h2>📦 Data sources</h2>
         <p>ABYSS combines three publicly available resources into a single integrated view:</p>
 
@@ -941,7 +1102,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ METHODS ═══════════ -->
-    <section class="about-section">
+    <section class="about-section" id="methods">
         <h2>⚙️ Methods &amp; tools</h2>
         <p>
             All typing annotations in ABYSS are produced by
@@ -989,7 +1150,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ TEAM ═══════════ -->
-    <section class="about-section">
+    <section class="about-section" id="team">
         <h2>👥 The team</h2>
         <div class="team-grid">
             <div class="team-card">
@@ -1026,7 +1187,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ SUPPORT ═══════════ -->
-    <section class="support-section">
+    <section class="support-section" id="support">
         <h2 style="display:flex;align-items:center;gap:12px;border-bottom:3px solid rgba(94,234,212,0.3);padding-bottom:12px;margin-bottom:18px;font-size:1.55em;font-weight:800;">⭐ Support ABYSS</h2>
         <p>
             ABYSS is an <strong>independent, unfunded project</strong> built
@@ -1169,7 +1330,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ ACKNOWLEDGEMENTS ═══════════ -->
-    <section class="about-section" style="padding:0;border:none;box-shadow:none;background:transparent;">
+    <section class="about-section" id="acknowledgements" style="padding:0;border:none;box-shadow:none;background:transparent;">
         <div class="ack-block">
             <h3>🙏 Acknowledgements</h3>
             <p>
@@ -1198,7 +1359,7 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     </section>
 
     <!-- ═══════════ CONTACT ═══════════ -->
-    <section class="about-section">
+    <section class="about-section" id="contact">
         <h2>📬 Contact &amp; contribute</h2>
         <p>
             Found a bug? Have a feature suggestion? Want to collaborate?
@@ -1221,24 +1382,100 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
         </p>
     </section>
 
+</div>
+</div>
 </main>
 
+<style>
+/* ── Comprehensive footer v1 (SAURUS layout, teal/white) ── */
+.argus-footer{background:linear-gradient(160deg,#042f2e 0%,#0a1628 100%);color:#a7f3d0;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}
+.argus-footer a{color:#cbd5e1;text-decoration:none;}
+.argus-footer .sf-star{display:inline-block;background:rgba(13,148,136,0.15);border:1px solid rgba(94,234,212,0.35);color:#5eead4;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}
+.argus-footer .sf-star:hover{background:rgba(13,148,136,0.3);}
+.sf-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+.sf-grid{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}
+.sf-logo{font-size:1.55em;font-weight:900;color:#5eead4;letter-spacing:1.5px;margin-bottom:10px;}
+.sf-fullname{color:#e2e8f0;font-weight:600;line-height:1.5;margin-bottom:12px;}
+.sf-mission{color:#94a3b8;margin-bottom:12px;}
+.sf-mission em{color:#cbd5e1;font-style:italic;}
+.sf-affil{color:#64748b;font-size:0.92em;margin-bottom:14px;}
+.sf-head{color:#5eead4;font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(94,234,212,0.2);}
+.sf-col ul{list-style:none;margin:0;padding:0;}
+.sf-col li{margin-bottom:9px;}
+.sf-col a{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}
+.sf-col a:hover{color:#5eead4;border-bottom-color:#5eead4;}
+.sf-band{background:rgba(255,255,255,0.03);border-top:1px solid rgba(94,234,212,0.12);padding:15px 0;}
+.sf-band strong{color:#5eead4;font-weight:800;}
+.sf-band a{color:#5eead4;text-decoration:none;font-weight:600;}
+.sf-band a:hover{text-decoration:underline;}
+.sf-bottom{border-top:1px solid rgba(94,234,212,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}
+.sf-legal{color:#64748b;font-size:0.9em;}
+.sf-legal a{color:#94a3b8;text-decoration:none;}
+.sf-legal a:hover{color:#5eead4;}
+.sf-argus{color:var(--gold);font-weight:800;}
+@media (max-width:900px){.sf-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.sf-grid{grid-template-columns:1fr;}.sf-bottom{flex-direction:column;text-align:center;}}
+</style>
 <footer class="argus-footer">
-    <div class="footer-line full-name">
-        <strong>ABYSS</strong> — Acinetobacter baumannii Yielding Surveillance System
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">ABYSS</div>
+        <div class="sf-fullname">Acinetobacter baumannii Yielding Surveillance System</div>
+        <p class="sf-mission">Over 59,000 publicly sequenced <em>A. baumannii</em> genomes —
+        Pasteur MLST, Kaptive&nbsp;3 K-locus/OCL capsule typing, and a curated AMR gene layer,
+        queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/abyss">⭐ Star the ABYSS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">🛠️ Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accession access</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-fsspec">ARGUS-fsspec</a> — stream data bundles from anywhere</li>
+          <li><a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a> — HPC typing pipeline</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">📚 Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle</li>
+          <li><a href="https://pubmlst.org/organisms/acinetobacter-baumannii">PubMLST</a> — Pasteur &amp; Oxford MLST</li>
+          <li><a href="https://github.com/klebgenomics/Kaptive">Kaptive 3</a> — KL/OCL · <em>Microb Genom</em> 2025;11(6):001428</li>
+          <li><a href="https://www.mgc.ac.cn/cgi-bin/VFs/v5main.cgi">VFDB</a> — virulence factors</li>
+          <li><a href="https://cge.food.dtu.dk/services/PlasmidFinder/">PlasmidFinder (CGE)</a> — plasmid replicons</li>
+          <li>Gene annotations: Shelenkov et al. (2024)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">✉️ Cite &amp; Contact</div>
+        <ul>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/abyss/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-line">
-        Part of the <strong style="color:#d4af37;">ARGUS</strong> family ·
-        University of Ghana Medical School · MIT License
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — ABYSS is an independent, unfunded project, developed and maintained by a single author. Part of the <span class="sf-argus">ARGUS</span> family.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/abyss/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data updated 2026-12-04</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
     </div>
-    <div class="footer-line">
-        <a href="https://github.com/bbeckley-hub/abyss">GitHub</a> ·
-        <a href="mailto:brownbeckley94@gmail.com">Contact</a> ·
-        Updated 2026-10-13
-    </div>
+  </div>
 </footer>
 
+<button class="to-top" id="to-top" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 54 54" aria-hidden="true">
+        <circle class="ring-bg" cx="27" cy="27" r="23"></circle>
+        <circle class="ring-fg" id="ring-fg" cx="27" cy="27" r="23"></circle>
+    </svg>
+    <span class="arrow">↑</span>
+</button>
+
 <script>
+/* ── Quote rotation ── */
 (function() {
     const QUOTES = [{"text": "Imagination is more important than knowledge.", "author": "Albert Einstein"}, {"text": "The important thing is not to stop questioning.", "author": "Albert Einstein"}, {"text": "Nothing in life is to be feared, it is only to be understood.", "author": "Marie Curie"}, {"text": "Somewhere, something incredible is waiting to be known.", "author": "Carl Sagan"}, {"text": "We are made of star-stuff.", "author": "Carl Sagan"}, {"text": "Extraordinary claims require extraordinary evidence.", "author": "Carl Sagan"}, {"text": "The first principle is that you must not fool yourself — and you are the easiest person to fool.", "author": "Richard Feynman"}, {"text": "In science, there are no shortcuts to truth.", "author": "Karl Popper"}, {"text": "If I have seen further, it is by standing on the shoulders of giants.", "author": "Isaac Newton"}, {"text": "Science and everyday life cannot and should not be separated.", "author": "Rosalind Franklin"}, {"text": "Chance favors the prepared mind.", "author": "Louis Pasteur"}, {"text": "The microbe is nothing; the terrain is everything.", "author": "Louis Pasteur"}, {"text": "One sometimes finds what one is not looking for.", "author": "Alexander Fleming"}, {"text": "The very first requirement in a hospital is that it should do the sick no harm.", "author": "Florence Nightingale"}, {"text": "It is not the strongest of the species that survives, but the one most responsive to change.", "author": "Charles Darwin"}, {"text": "Better is possible. It does not take genius. It takes diligence, moral clarity, and ingenuity.", "author": "Atul Gawande"}, {"text": "Argus Panoptes never slept. Neither should surveillance.", "author": "Brown Beckley"}, {"text": "An immeasurably deep gulf or great space — that is where A. baumannii lives. In the spaces nobody thinks to look.", "author": "Brown Beckley"}, {"text": "The ventilator, the mattress rail, the dry surface at 3am. This pathogen made its home in the parts of the ICU we designed not to think about.", "author": "Brown Beckley"}, {"text": "Surveillance is not the same as looking. Looking is what we do at ICU rounds. Surveillance is what we do when nobody is watching.", "author": "Brown Beckley"}, {"text": "Every ICU has an abyss. Ours is called carbapenem resistance.", "author": "Brown Beckley"}];
     const ROTATE_MS = 10000;
@@ -1268,6 +1505,83 @@ main { max-width: 980px; margin: 0 auto; padding: 50px 32px 60px; }
     }
     show(idx);
     setInterval(rotate, ROTATE_MS);
+})();
+
+/* ── Scroll state: progress bar, ring, back-to-top ── */
+(function() {
+    const bar    = document.getElementById('scroll-progress');
+    const btn    = document.getElementById('to-top');
+    const ringFg = document.getElementById('ring-fg');
+    if (!btn) return;
+
+    const RADIUS = ringFg ? ringFg.r.baseVal.value : 0;
+    const CIRC   = 2 * Math.PI * RADIUS;
+    if (ringFg) {
+        ringFg.style.strokeDasharray = CIRC;
+        ringFg.style.strokeDashoffset = CIRC;
+    }
+
+    let ticking = false;
+    function update() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+
+        if (bar) bar.style.width = (pct * 100) + '%';
+        if (ringFg) ringFg.style.strokeDashoffset = CIRC * (1 - pct);
+        btn.classList.toggle('visible', window.scrollY > 500);
+        btn.title = Math.round(pct * 100) + '% scrolled — back to top';
+        ticking = false;
+    }
+    window.addEventListener('scroll', function() {
+        if (!ticking) { window.requestAnimationFrame(update); ticking = true; }
+    }, { passive: true });
+    update();
+
+    btn.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+})();
+
+/* ── TOC scroll-spy ── */
+(function() {
+    const tocLinks = Array.from(document.querySelectorAll('.about-toc .toc-links a'));
+    if (!tocLinks.length) return;
+    const ids = tocLinks.map(a => a.getAttribute('href').slice(1));
+    const setActive = function(id) {
+        tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    };
+    setActive(ids[0]);
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) setActive(e.target.id);
+        });
+    }, { rootMargin: '-12% 0px -70% 0px' });
+    ids.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+    });
+})();
+
+/* ── Reveal on scroll ── */
+(function() {
+    const items = document.querySelectorAll('.about-content > section, .about-content > div');
+    if (!items.length) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('revealed');
+                observer.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.06 });
+    items.forEach(function(el) {
+        el.classList.add('reveal');
+        observer.observe(el);
+    });
 })();
 </script>
 
