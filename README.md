@@ -8,22 +8,22 @@
 
 *One resource. Pasteur MLST, IC lineages, capsule typing, carbapenemases, and full metadata — free and open.*
 
-[![Live Site](https://img.shields.io/badge/🌐_Live_Site-bbeckley--hub.github.io/abyss-0d9488?style=for-the-badge)](https://argus-db.orgabyss/)
+[![Live Site](https://img.shields.io/badge/🌐_Live_Site-bbeckley--hub.github.io/abyss-0d9488?style=for-the-badge)](https://argus-db.org/abyss/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![Genomes](https://img.shields.io/badge/Genomes-48,038_typed-blue?style=for-the-badge)](https://argus-db.orgabyss/)
-[![Pages](https://img.shields.io/badge/Pages-12-purple?style=for-the-badge)](https://argus-db.orgabyss/)
-[![Countries](https://img.shields.io/badge/Countries-100+-0891b2?style=for-the-badge)](https://argus-db.orgabyss/geography.html)
+[![Genomes](https://img.shields.io/badge/Genomes-52,038_typed-blue?style=for-the-badge)](https://argus-db.org/abyss/)
+[![Pages](https://img.shields.io/badge/Pages-12-purple?style=for-the-badge)](https://argus-db.org/abyss/)
+[![Countries](https://img.shields.io/badge/Countries-100+-0891b2?style=for-the-badge)](https://argus-db.org/abyss/geography.html)
 [![Part of ARGUS](https://img.shields.io/badge/Part%20of-ARGUS-0a1628?style=for-the-badge)](https://github.com/bbeckley-hub/argus)
 [![Status](https://img.shields.io/badge/Status-v0.1-brightgreen?style=for-the-badge)](https://github.com/bbeckley-hub/abyss/releases)
 
-[**🏠 Home**](https://argus-db.orgabyss/) ·
-[**🧬 MLST**](https://argus-db.orgabyss/pages/mlst.html) ·
-[**💊 AMR**](https://argus-db.orgabyss/pages/amr.html) ·
-[**📊 Statistics**](https://argus-db.orgabyss/statistics.html) ·
-[**🌍 Geography**](https://argus-db.orgabyss/geography.html) ·
-[**👑 Lineages**](https://argus-db.orgabyss/lineages.html) ·
-[**📥 Downloads**](https://argus-db.orgabyss/downloads.html) ·
-[**ℹ️ About**](https://argus-db.orgabyss/about.html)
+[**🏠 Home**](https://argus-db.org/abyss/) ·
+[**🧬 MLST**](https://argus-db.org/abyss/pages/mlst.html) ·
+[**💊 AMR**](https://argus-db.org/abyss/pages/amr.html) ·
+[**📊 Statistics**](https://argus-db.org/abyss/statistics.html) ·
+[**🌍 Geography**](https://argus-db.org/abyss/geography.html) ·
+[**👑 Lineages**](https://argus-db.org/abyss/lineages.html) ·
+[**📥 Downloads**](https://argus-db.org/abyss/downloads.html) ·
+[**ℹ️ About**](https://argus-db.org/abyss/about.html)
 
 </div>
 
@@ -56,8 +56,8 @@ Named for **Argus Panoptes** — the hundred-eyed giant of Greek myth who never 
 | Resource | Pathogen | Status |
 |---|---|---|
 | 🦖 **SAURUS** | *Staphylococcus aureus* | [Live](https://saurus-db.org) |
-| 🌑 **ECLIPSE** | *Escherichia coli* | [Live](https://argus-db.orgeclipse/) |
-| 🌊 **ABYSS** | *Acinetobacter baumannii* | **This repo** — [live](https://argus-db.orgabyss/) |
+| 🌑 **ECLIPSE** | *Escherichia coli* | [Live](https://argus-db.org/eclipse/) |
+| 🌊 **ABYSS** | *Acinetobacter baumannii* | **This repo** — [live](https://argus-db.org/abyss/) |
 | 🏆 **KLEOS** | *Klebsiella pneumoniae* | Planned |
 | 💧 **PSEUDA** | *Pseudomonas aeruginosa* | Planned |
 | 👑 **EMPIRE** | *Enterococcus faecium* | Planned |
@@ -183,15 +183,15 @@ See the [**Roadmap**](#-roadmap) below for details.
 
 **Just visit the live site:**
 
-### 👉 **https://argus-db.orgabyss/**
+### 👉 **https://argus-db.org/abyss/**
 
 ### Example workflow — get all IC2 carbapenem-resistant blood isolates from West Africa
 
-1. Open [**MLST**](https://argus-db.orgabyss/pages/mlst.html) → filter:
+1. Open [**MLST**](https://argus-db.org/abyss/pages/mlst.html) → filter:
    - `IC = IC2`
    - `Country = Ghana` (or `Nigeria`, `Senegal`, …)
    - `Source = blood`
-2. Open [**AMR**](https://argus-db.orgabyss/pages/amr.html) → search `OXA-23`
+2. Open [**AMR**](https://argus-db.org/abyss/pages/amr.html) → search `OXA-23`
 3. Click **🧬 Accessions** → save the `.txt` file
 4. Feed it to NCBI:
 
@@ -201,7 +201,7 @@ See the [**Roadmap**](#-roadmap) below for details.
 
 5. ✅ You have the exact genomes you want, filtered by genotype *and* geography
 
-Or start from the [**Geography page**](https://argus-db.orgabyss/geography.html) to browse the collection by country, source, host, or year.
+Or start from the [**Geography page**](https://argus-db.org/abyss/geography.html) to browse the collection by country, source, host, or year.
 
 ---
 
