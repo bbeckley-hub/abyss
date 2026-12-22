@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLI Manual — ABYSS</title>
+<meta name="description" content="Complete user manual for the ABYSS command-line interface — query 59,160 Acinetobacter baumannii genomes from your terminal.">
+<style>
+
+:root { --gold:#d4af37; --navy:#0a1628; --navy-2:#1e293b; --accent:#0d9488;
+        --accent-dark:#115e59; --accent-light:#ccfbf1;
+        --bg:#f8fafc; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+        --code-bg:#0f172a; --code-fg:#e2e8f0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+       background:var(--bg); color:var(--text); line-height:1.65;
+       -webkit-font-smoothing:antialiased; }
+
+.argus-nav { background:var(--navy); color:white; padding:20px 32px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.15); position:sticky; top:0; z-index:100;
+    border-bottom:2px solid #0d948844; }
+.argus-nav .brand { display:flex; align-items:center; gap:20px; text-decoration:none; flex-shrink:0; }
+.argus-nav .brand-emoji { font-size:5.6em; line-height:1;
+    filter:drop-shadow(0 0 14px #0d9488aa); flex-shrink:0; }
+.argus-nav .brand-text { display:flex; flex-direction:column; gap:3px; }
+.argus-nav .brand-name { font-weight:900; font-size:3.45em; letter-spacing:2px;
+    color:var(--accent); line-height:1; }
+.argus-nav .brand-tagline { font-size:1em; font-weight:400; color:#94a3b8;
+    line-height:1.15; max-width:520px; }
+.argus-nav .links { display:flex; gap:3px; align-items:center; flex-wrap:wrap; }
+.argus-nav .links a { color:#cbd5e1; text-decoration:none;
+    padding:7px 12px; border-radius:6px; font-size:0.84em; font-weight:500;
+    transition:all 0.15s; white-space:nowrap; }
+.argus-nav .links a:hover { background:rgba(255,255,255,0.08); color:white; }
+.argus-nav .links a.active { background:var(--accent); color:white; font-weight:700;
+    box-shadow:0 3px 10px #0d948866; }
+
+.page-header {
+    background:
+        radial-gradient(circle at 20% 30%, #0d948826 0%, transparent 55%),
+        radial-gradient(circle at 80% 70%, #06b6d41a 0%, transparent 45%),
+        linear-gradient(135deg, #0a1628 0%, #042f2e 55%, #134e4a 100%);
+    color:white; padding:44px 32px 36px;
+    position:relative; overflow:hidden; }
+.page-header::before { content:''; position:absolute; inset:0;
+    background-image:radial-gradient(circle,rgba(255,255,255,0.08) 1px,transparent 1px);
+    background-size:36px 36px; opacity:0.6; pointer-events:none; }
+.page-header .inner { position:relative; z-index:1; max-width:1400px; margin:0 auto; }
+.page-header h1 { font-size:2.6em; margin-bottom:6px; font-weight:900;
+    letter-spacing:-0.5px; line-height:1.1; }
+.page-header .subtitle { color:#cbd5e1; font-size:1.05em; margin-bottom:20px;
+    max-width:900px; }
+.page-header .hero-tag { display:inline-block; background:#0d948822;
+    color:var(--accent-light); padding:6px 18px; border-radius:20px;
+    font-size:0.85em; font-weight:700; letter-spacing:0.5px;
+    border:1px solid #0d948844; margin-bottom:20px; }
+.page-header .hero-cta { display:flex; gap:12px; flex-wrap:wrap; }
+.page-header .hero-cta a { display:inline-flex; align-items:center; gap:10px;
+    padding:12px 24px; border-radius:10px; text-decoration:none;
+    font-weight:800; font-size:0.95em; transition:all 0.18s; letter-spacing:0.3px; }
+.page-header .hero-cta a.primary { background:var(--accent); color:white; }
+.page-header .hero-cta a.primary:hover { transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(13,148,136,0.4); }
+.page-header .hero-cta a.secondary { background:rgba(255,255,255,0.08);
+    color:white; border:2px solid rgba(255,255,255,0.2); }
+.page-header .hero-cta a.secondary:hover { background:rgba(255,255,255,0.15);
+    transform:translateY(-2px); }
+.stat-row { display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; max-width:1400px; margin-top:26px; }
+.stat-card { background:rgba(255,255,255,0.055);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px; padding:14px 16px;
+    backdrop-filter:blur(8px); }
+.stat-card .value { font-size:1.65em; font-weight:900; color:white;
+    line-height:1.1; letter-spacing:-0.5px; }
+.stat-card .label { font-size:0.74em; color:#cbd5e1;
+    text-transform:uppercase; letter-spacing:0.6px;
+    margin-top:4px; font-weight:600; }
+
+.manual-layout { max-width:1400px; margin:0 auto; padding:40px 32px 60px;
+    display:grid; grid-template-columns:240px 1fr; gap:40px; align-items:start; }
+.toc { position:sticky; top:100px; background:var(--card); border-radius:12px;
+    padding:22px 20px; border:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    max-height:calc(100vh - 130px); overflow-y:auto; }
+.toc .toc-title { font-size:0.78em; font-weight:800; color:var(--accent-dark);
+    text-transform:uppercase; letter-spacing:1px; margin-bottom:14px;
+    padding-bottom:10px; border-bottom:2px solid var(--accent); }
+.toc ul { list-style:none; }
+.toc li { margin-bottom:4px; }
+.toc a { display:block; padding:6px 10px; border-radius:6px; text-decoration:none;
+    color:#475569; font-size:0.88em; font-weight:500; transition:all 0.12s; }
+.toc a:hover { background:#f1f5f9; color:var(--navy); }
+.toc a.section-h { font-weight:700; color:var(--navy); margin-top:8px; }
+.toc a.section-h:hover { background:#0d94881a; }
+.manual-content { min-width:0; }
+
+.manual-section { background:var(--card); border-radius:14px; padding:34px 40px;
+    margin-bottom:26px; border:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(0,0,0,0.04); scroll-margin-top:100px; }
+.manual-section h2 { font-size:1.6em; color:var(--navy); margin-bottom:18px;
+    display:flex; align-items:center; gap:14px; padding-bottom:12px;
+    border-bottom:3px solid var(--accent); font-weight:800; }
+.manual-section h3 { font-size:1.15em; color:#334155; margin:26px 0 12px; font-weight:700; }
+.manual-section p { color:#475569; margin-bottom:14px; font-size:1.0em; line-height:1.7; }
+.manual-section ul, .manual-section ol { margin:8px 0 16px 24px; color:#475569; }
+.manual-section li { margin-bottom:8px; line-height:1.65; }
+.manual-section code { background:#f1f5f9; padding:2px 7px; border-radius:5px;
+    font-family:'SF Mono',Monaco,monospace; font-size:0.88em; color:#334155;
+    border:1px solid #e2e8f0; }
+.manual-section a { color:#0f766e; text-decoration:none; font-weight:600;
+    border-bottom:1px dotted #0f766e; }
+.manual-section a:hover { color:var(--accent-dark); border-bottom-color:var(--accent-dark); }
+.lead { font-size:1.08em; color:#334155; line-height:1.75; margin-bottom:20px; }
+
+.code-block { position:relative; margin:14px 0 10px; }
+.code-block pre { background:var(--code-bg); color:var(--code-fg);
+    padding:18px 60px 18px 22px; border-radius:10px; overflow-x:auto;
+    font-family:'SF Mono',Monaco,'Cascadia Code',monospace; font-size:0.92em;
+    line-height:1.6; margin:0; border-left:4px solid var(--accent); }
+.code-block pre code { background:transparent; border:none; padding:0;
+    color:inherit; font-size:inherit; }
+.code-block .prompt { color:#64748b; user-select:none; }
+.code-block .cmd { color:#2dd4bf; }
+.code-block .comment { color:#64748b; font-style:italic; }
+.copy-btn { position:absolute; top:12px; right:12px;
+    background:rgba(255,255,255,0.08); color:#e2e8f0;
+    border:1px solid rgba(255,255,255,0.15); padding:6px 12px; border-radius:6px;
+    font-size:0.78em; font-weight:700; cursor:pointer; font-family:inherit;
+    transition:all 0.15s; }
+.copy-btn:hover { background:var(--accent); color:white; border-color:var(--accent); }
+.copy-btn.copied { background:#10b981; color:white; border-color:#10b981; }
+
+.example-list { display:flex; flex-direction:column; gap:22px; }
+.example-item { background:#f8fafc; border-radius:12px; padding:22px 24px;
+    border:1px solid var(--border); border-left:4px solid var(--accent); }
+.example-item .ex-title { font-size:1.05em; font-weight:800; color:var(--navy); margin-bottom:6px; }
+.example-item .ex-desc { font-size:0.92em; color:var(--muted); margin-bottom:12px; line-height:1.55; }
+.example-item .ex-note { margin-top:8px; font-size:0.85em; color:#134e4a;
+    background:#f0fdfa; padding:6px 12px; border-radius:6px; display:inline-block;
+    border-left:3px solid var(--accent); }
+
+.flag-table { width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:0.92em; }
+.flag-table th { background:#f1f5f9; color:#334155; padding:12px 16px;
+    text-align:left; font-weight:800; font-size:0.78em; text-transform:uppercase;
+    letter-spacing:0.5px; border-bottom:2px solid var(--border); }
+.flag-table td { padding:10px 16px; border-bottom:1px solid var(--border); vertical-align:top; }
+.flag-table tr:hover td { background:#f8fafc; }
+.flag-table td code { background:#ccfbf1; color:#134e4a; padding:3px 10px;
+    border-radius:5px; font-weight:700; font-size:0.88em; border:none; }
+.flag-table td.flag-ex code { background:#f1f5f9; color:#475569; font-weight:500; }
+.flag-group-title { font-size:0.78em; font-weight:800; color:var(--accent-dark);
+    text-transform:uppercase; letter-spacing:1px; margin:22px 0 8px;
+    padding-bottom:6px; border-bottom:1px solid var(--border); }
+
+.lineage-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:14px; margin-top:16px; }
+.lineage-card { background:#f8fafc; border-radius:10px; padding:16px 18px;
+    border-left:5px solid var(--lc,var(--accent));
+    border-top:1px solid var(--border); border-right:1px solid var(--border);
+    border-bottom:1px solid var(--border); transition:all 0.15s; }
+.lineage-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.08); }
+.lineage-card .lc-name { font-size:1.05em; font-weight:900;
+    color:var(--lc,var(--accent-dark)); margin-bottom:6px; letter-spacing:0.3px; }
+.lineage-card .lc-sig { font-size:0.82em; color:#475569;
+    font-family:'SF Mono',Monaco,monospace; line-height:1.5; }
+
+.callout { padding:16px 20px; border-radius:10px; margin:16px 0; font-size:0.95em; line-height:1.65; }
+.callout.info    { background:#f0fdfa; border-left:4px solid #0d9488; color:#134e4a; }
+.callout.success { background:#f0fdf4; border-left:4px solid #10b981; color:#065f46; }
+.callout.warn    { background:#fffbeb; border-left:4px solid #f59e0b; color:#78350f; }
+.callout.danger  { background:#fef2f2; border-left:4px solid #dc2626; color:#991b1b; }
+.callout strong { font-weight:800; }
+
+.argus-footer { background:var(--navy); color:#94a3b8; padding:32px;
+    text-align:center; font-size:0.88em; margin-top:60px; }
+.argus-footer a { color:var(--gold); text-decoration:none; }
+.argus-footer .footer-line { margin:6px 0; }
+.argus-footer .full-name { color:#cbd5e1; font-size:0.95em; letter-spacing:0.2px; }
+
+.to-top { position:fixed; bottom:28px; right:28px; width:48px; height:48px;
+    border-radius:50%; border:none; background:var(--accent); color:white;
+    font-size:1.3em; font-weight:900; line-height:1; cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25); opacity:0; visibility:hidden;
+    transform:translateY(12px); transition:all 0.25s ease; z-index:9999; }
+.to-top.visible { opacity:1; visibility:visible; transform:translateY(0); }
+.to-top:hover { background:#0f766e; transform:translateY(-3px); }
+
+@media (max-width:1000px) {
+    .manual-layout { grid-template-columns:1fr; padding:24px 20px 50px; }
+    .toc { position:static; max-height:none; }
+    .argus-nav { flex-direction:column; align-items:flex-start; gap:12px; }
+    .argus-nav .brand-tagline { max-width:100%; }
+    .argus-nav .brand-emoji { font-size:3.6em; }
+    .argus-nav .brand-name { font-size:2.2em; }
+    .page-header { padding:36px 20px 30px; }
+    .page-header h1 { font-size:2.1em; }
+    .manual-section { padding:26px 22px; }
+    .manual-section h2 { font-size:1.3em; }
+}
+@media (max-width:600px) {
+    .argus-nav { padding:14px 16px; }
+    .page-header .hero-cta { flex-direction:column; align-items:stretch; }
+    .page-header .hero-cta a { justify-content:center; }
+    .to-top { bottom:18px; right:18px; width:42px; height:42px; }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="argus-nav">
+    <a class="brand" href="index.html">
+        <span class="brand-emoji">🌊</span>
+        <span class="brand-text">
+            <span class="brand-name">ABYSS</span>
+            <span class="brand-tagline">Acinetobacter baumannii Yielding Surveillance System</span>
+        </span>
+    </a>
+    <div class="links"><a href="index.html">Home</a><a href="pages/mlst.html">MLST</a><a href="pages/capsule.html">Capsule</a><a href="master.html">Master</a><a href="pages/amr.html">AMR</a><a href="pages/vfdb.html">Virulence</a><a href="pages/plasmid.html">Plasmid</a><a href="statistics.html">Statistics</a><a href="geography.html">Geography</a><a href="trends.html">Trends</a><a href="compare.html">Compare</a><a href="lineages.html">Lineages</a><a href="downloads.html">Downloads</a><a href="manual.html" class='active'>CLI Manual</a><a href="about.html">About</a></div>
+</nav>
+
+<header class="page-header">
+    <div class="inner">
+        <h1>💻 ABYSS CLI Manual</h1>
+        <div class="subtitle">Query 59,160 <em>A. baumannii</em> genomes from your terminal — typing, gene content, metadata, quality. Under active development, part of the <strong style="color:#d4af37;">ARGUS-CLI</strong> family.</div>
+        <span class="hero-tag">abyss v0.1.0  ·  data v1.0.0  ·  MIT License  ·  Python 3.9+</span>
+        <div class="hero-cta">
+            <a class="primary" href="#quickstart">🚀 Get Started</a>
+            <a class="secondary" href="https://pypi.org/project/abyss-db-cli/" target="_blank">🐍 Install from PyPI</a>
+            <a class="secondary" href="#examples">📚 Browse examples</a>
+        </div>
+        <div class="stat-row">
+            <div class="stat-card"><div class="value">59,160</div><div class="label">Genomes</div></div>
+            <div class="stat-card"><div class="value">v0.1.0</div><div class="label">CLI version</div></div>
+            <div class="stat-card"><div class="value">v1.0.0</div><div class="label">Data release</div></div>
+            <div class="stat-card"><div class="value">2</div><div class="label">MLST schemes</div></div>
+        </div>
+    </div>
+</header>
+
+<div class="manual-layout">
+    <nav class="toc"><div class="toc-title">On This Page</div><ul><li><a class="section-h" href="#quickstart">🚀  Quick Start</a></li><li><a class="section-h" href="#install">📦  Installation</a></li><li><a class="section-h" href="#first-query">🎯  Your First Query</a></li><li><a class="section-h" href="#flags">🧾  Core Flags</a></li><li><a class="section-h" href="#lineages">🏷️  Lineage Shortcuts</a></li><li><a class="section-h" href="#examples">📚  Example Queries</a></li><li><a class="section-h" href="#formats">📤  Output Formats</a></li><li><a class="section-h" href="#config">🔁  Reproducible Configs</a></li><li><a class="section-h" href="#pipeline">⚙️  Pipeline Integration</a></li><li><a class="section-h" href="#tsv-recipes">🧮  grep/awk over Downloads TSVs</a></li><li><a class="section-h" href="#diagnostics">🐞  Troubleshooting</a></li><li><a class="section-h" href="#commands">💻  Built-in Commands</a></li><li><a class="section-h" href="#sources">📖  Data Sources & Methods</a></li></ul></nav>
+    <div class="manual-content">
+
+        <!-- ============ QUICK START ============ -->
+        <section class="manual-section" id="quickstart">
+            <h2>🚀 Quick Start</h2>
+            <p class="lead">
+                The most common workflow is <strong>filter → verify → export → download</strong>.
+                Here's the whole thing in four commands:
+            </p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 --count</span>
+<span class="comment"># Step 1: how many IC2 genomes exist? (33,164)</span></code></pre></div>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --crab --source blood --count</span>
+<span class="comment"># Step 2: narrow to carbapenem-resistant bloodstream isolates</span></code></pre></div>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --crab --source blood -o crab_blood.txt</span>
+<span class="comment"># Step 3: export the accession list</span></code></pre></div>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">datasets download genome accession --inputfile crab_blood.txt --filename crab_blood.zip</span>
+<span class="comment"># Step 4: download the genomes from NCBI</span></code></pre></div>
+            <div class="callout success">
+                <strong>That's it.</strong> Four commands — from "I want IC2 bloodstream isolates"
+                to "I have the genome files on my laptop." No scripting, no intermediate
+                bookkeeping, no API keys.
+            </div>
+        </section>
+
+        <!-- ============ INSTALL ============ -->
+        <section class="manual-section" id="install">
+            <h2>📦 Installation</h2>
+            <p>
+                ABYSS CLI (<code>abyss-db-cli</code>, command: <code>abyss</code>) requires
+                <strong>Python 3.9+</strong> and stdlib only at its core. The typing dataset ships
+                with the package, so queries run locally with no API keys and no network access
+                after install.
+            </p>
+            <h3>pip (standard)</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">pip install abyss-db-cli</span></code></pre></div>
+            <h3>uv (fastest)</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">uv tool install abyss-db-cli</span></code></pre></div>
+            <h3>pipx (isolated environment)</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">pipx install abyss-db-cli</span></code></pre></div>
+            <h3>From source (development)</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">git clone https://github.com/bbeckley-hub/abyss-db-cli &amp;&amp; pip install -e ./abyss-db-cli</span></code></pre></div>
+            <h3>Point the CLI at a data directory</h3>
+            <p>
+                By default the CLI auto-detects its data directory. To use a specific one
+                (for example a freshly built master table), pass <code>--data-dir</code>:
+            </p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --data-dir ~/abyss-db-cli/data --ic IC2 --count</span></code></pre></div>
+            <h3>Verify the install</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --version</span></code></pre></div>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 --count</span></code></pre></div>
+            <div class="callout info">
+                <strong>Data versioning:</strong> <code>abyss --version</code> prints both the CLI
+                version (<strong>v0.1.0</strong>) and the bundled data release
+                (<strong>v1.0.0</strong>). Always quote the data version when reporting
+                counts in a paper or an issue — web figures are rebuilt continuously and can
+                differ slightly from a given release.
+            </div>
+        </section>
+
+        <!-- ============ FIRST QUERY ============ -->
+        <section class="manual-section" id="first-query">
+            <h2>🎯 Your First Query</h2>
+            <p>
+                The CLI documents itself — start with the banner commands:
+            </p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --examples</span>
+<span class="comment"># Show the full example gallery</span></code></pre></div>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --about</span>
+<span class="comment"># Show author, affiliation, citations, and links</span></code></pre></div>
+            <p>Now your first real query — count IC2 (Global Clone 2) genomes:</p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 --count</span></code></pre></div>
+            <p>You should see <code>33,164</code>. That's the number of IC2 genomes in the
+            bundled data release. Every result prints with the ABYSS banner; add
+            <code>-q</code> to silence it in scripts.</p>
+        </section>
+
+        <!-- ============ CORE FLAGS ============ -->
+        <section class="manual-section" id="flags">
+            <h2>🧾 Core Flags</h2>
+            <p class="lead">
+                Every flag can be combined with every other flag. Filters apply sequentially —
+                each one narrows the result set further. Commas inside a flag mean
+                <strong>OR</strong>; separate flags mean <strong>AND</strong>.
+            </p>
+            <div class="flag-group-title">Typing filters</div><table class="flag-table"><thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>--st</code></td><td>MLST Pasteur sequence type</td><td class="flag-ex"><code>--st 2</code></td></tr><tr><td><code>--oxford-st</code></td><td>MLST Oxford sequence type</td><td class="flag-ex"><code>--oxford-st 208</code></td></tr><tr><td><code>--ic</code></td><td>International clone (IC1-IC9)</td><td class="flag-ex"><code>--ic IC2  or  --ic IC1,IC2</code></td></tr><tr><td><code>--kl</code></td><td>K-locus capsule (Kaptive 3)</td><td class="flag-ex"><code>--kl KL2  or  --kl KL49</code></td></tr><tr><td><code>--ocl</code></td><td>OC-locus (Kaptive 3)</td><td class="flag-ex"><code>--ocl OCL1  or  --ocl OCL10</code></td></tr><tr><td><code>--oxa</code></td><td>Intrinsic OXA variant (OXA-51-like family). Acquired carbapenemases such as OXA-23 are queried with --amr</td><td class="flag-ex"><code>--oxa OXA-66</code></td></tr><tr><td><code>--combo</code></td><td>Combined typing string ST-KL:OCL, exact match</td><td class="flag-ex"><code>--combo ST1013-KL171:OCL4</code></td></tr><tr><td><code>--ksk</code></td><td>Combined ST-KL pair, exact match</td><td class="flag-ex"><code>--ksk ST1013-KL171</code></td></tr><tr><td><code>--kso</code></td><td>Combined ST-OCL pair, exact match</td><td class="flag-ex"><code>--kso ST1013-OCL4</code></td></tr></tbody></table><div class="flag-group-title">Epidemiological metadata</div><table class="flag-table"><thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>--country</code></td><td>Country of origin</td><td class="flag-ex"><code>--country China</code></td></tr><tr><td><code>--continent</code></td><td>Continent</td><td class="flag-ex"><code>--continent Europe</code></td></tr><tr><td><code>--region</code></td><td>Region or sub-country location</td><td class="flag-ex"><code>--region &quot;Sao Paulo&quot;</code></td></tr><tr><td><code>--source</code></td><td>Isolation source</td><td class="flag-ex"><code>--source blood</code></td></tr><tr><td><code>--host</code></td><td>Host species</td><td class="flag-ex"><code>--host &quot;Homo sapiens&quot;</code></td></tr><tr><td><code>--year</code></td><td>Collection year or range</td><td class="flag-ex"><code>--year 2019  or  2015-2023</code></td></tr><tr><td><code>--super-group</code></td><td>Super-group label</td><td class="flag-ex"><code>--super-group ICU</code></td></tr></tbody></table><div class="flag-group-title">Gene content</div><table class="flag-table"><thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>--amr</code></td><td>AMR gene(s), comma-separated. Includes acquired carbapenemases (blaOXA-23, blaNDM, ...)</td><td class="flag-ex"><code>--amr blaOXA-23,blaNDM</code></td></tr><tr><td><code>--vfdb</code></td><td>Virulence gene(s), comma-separated</td><td class="flag-ex"><code>--vfdb &lt;gene&gt;  (see --list)</code></td></tr><tr><td><code>--plasmid</code></td><td>Plasmid replicon(s), comma-separated</td><td class="flag-ex"><code>--plasmid &lt;replicon&gt;</code></td></tr><tr><td><code>--any</code></td><td>Match ANY of the given genes (default: ALL)</td><td class="flag-ex"><code>--amr blaOXA-23,blaNDM --any</code></td></tr><tr><td><code>--crab</code></td><td>Carbapenem-resistant: carries any acquired carbapenemase (OXA-23, OXA-24/40, OXA-58, NDM, KPC, IMP, VIM)</td><td class="flag-ex"><code>--crab</code></td></tr></tbody></table><div class="flag-group-title">Quality filters</div><table class="flag-table"><thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>--complete-only</code></td><td>Only complete genomes (assembly level == Complete Genome)</td><td class="flag-ex"><code>--complete-only</code></td></tr><tr><td><code>--min-completeness</code></td><td>Minimum CheckM completeness (genomes without CheckM are excluded)</td><td class="flag-ex"><code>--min-completeness 95</code></td></tr><tr><td><code>--max-contamination</code></td><td>Maximum CheckM contamination (genomes without CheckM are excluded)</td><td class="flag-ex"><code>--max-contamination 2</code></td></tr><tr><td><code>--has-kl</code></td><td>Only genomes with a Kaptive KL result</td><td class="flag-ex"><code>--has-kl</code></td></tr><tr><td><code>--has-oxa</code></td><td>Only genomes with an OXA variant called</td><td class="flag-ex"><code>--has-oxa</code></td></tr></tbody></table><div class="flag-group-title">Boolean exclusion (comma = OR within a flag)</div><table class="flag-table"><thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>--not-st / --not-oxford-st</code></td><td>Exclude genomes matching any listed ST</td><td class="flag-ex"><code>--not-st 2</code></td></tr><tr><td><code>--not-ic / --not-kl / --not-ocl / --not-oxa</code></td><td>Exclude by typing field</td><td class="flag-ex"><code>--not-kl KL49</code></td></tr><tr><td><code>--not-combo / --not-ksk / --not-kso</code></td><td>Exclude combined-typing values</td><td class="flag-ex"><code>--not-combo ST2-KL2:OCL1</code></td></tr><tr><td><code>--not-country / --not-continent / --not-region / --not-source / --not-host / --not-year / --not-super-group</code></td><td>Exclude by metadata</td><td class="flag-ex"><code>--not-country China</code></td></tr><tr><td><code>--not-amr / --not-vfdb / --not-plasmid</code></td><td>Exclude genomes carrying any listed gene</td><td class="flag-ex"><code>--not-amr blaNDM,blaOXA-23</code></td></tr><tr><td><code>--not-crab</code></td><td>Exclude genomes carrying any acquired carbapenemase</td><td class="flag-ex"><code>--not-crab</code></td></tr></tbody></table><div class="flag-group-title">Output</div><table class="flag-table"><thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>--format, -f</code></td><td>Output format(s), comma-separated: accession, tsv, csv, json, biosample, bioproject. Default: accession</td><td class="flag-ex"><code>-f tsv,accession</code></td></tr><tr><td><code>--output, -o</code></td><td>Output base path (extension added per format)</td><td class="flag-ex"><code>-o ic2_results</code></td></tr><tr><td><code>--count</code></td><td>Only print the number of matching genomes</td><td class="flag-ex"><code>--count</code></td></tr><tr><td><code>--quiet, -q</code></td><td>Suppress banner and footer (for scripts)</td><td class="flag-ex"><code>-q</code></td></tr><tr><td><code>--debug</code></td><td>Show row counts after each filter</td><td class="flag-ex"><code>--debug</code></td></tr></tbody></table><div class="flag-group-title">General</div><table class="flag-table"><thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td><code>--config, -c</code></td><td>JSON config file with query parameters</td><td class="flag-ex"><code>--config query.json</code></td></tr><tr><td><code>--data-dir</code></td><td>Path to the ABYSS data directory (default: auto-detect)</td><td class="flag-ex"><code>--data-dir ~/abyss-db-cli/data</code></td></tr><tr><td><code>--lineage</code></td><td>Pre-defined lineage shortcut</td><td class="flag-ex"><code>--lineage GC2</code></td></tr><tr><td><code>--list FIELD</code></td><td>List unique values for a field: ic, oxa, kl, ocl, st, oxford_st, combo, ksk, kso, country, continent, region, source, host, super_group, year, assembly_level, refseq_category</td><td class="flag-ex"><code>--list kl</code></td></tr><tr><td><code>--examples</code></td><td>Print example gallery and exit</td><td class="flag-ex"><code>--examples</code></td></tr><tr><td><code>--about</code></td><td>Print author and citation info and exit</td><td class="flag-ex"><code>--about</code></td></tr><tr><td><code>--version</code></td><td>CLI version and data version</td><td class="flag-ex"><code>--version</code></td></tr></tbody></table>
+            <div class="callout warn">
+                <strong>OXA gotcha:</strong> <code>--oxa</code> queries the <em>intrinsic</em>
+                OXA-51-like variant (e.g. OXA-66, OXA-69). Acquired carbapenemases such as
+                OXA-23, OXA-24/40 and OXA-58 live in the AMR layer — query them with
+                <code>--amr blaOXA-23</code> or simply <code>--crab</code>.
+            </div>
+        </section>
+
+        <!-- ============ LINEAGE SHORTCUTS ============ -->
+        <section class="manual-section" id="lineages">
+            <h2>🏷️ Lineage Shortcuts</h2>
+            <p class="lead">
+                <code>--lineage</code> applies a curated typing signature in one flag.
+                <strong>GC1</strong> and <strong>GC2</strong> are the historical names for the two
+                pandemic global clones (aliases of IC1 and IC2). The <strong>ST</strong> shortcuts
+                use the <em>Oxford</em> MLST scheme — <code>--st</code> uses Pasteur.
+            </p>
+            <div class="lineage-grid"><div class="lineage-card" style="--lc: #0d9488;"><div class="lc-name">GC1</div><div class="lc-sig">Global Clone 1 · alias of IC1 (Pasteur) · the first pandemic clone</div></div><div class="lineage-card" style="--lc: #14b8a6;"><div class="lc-name">GC2</div><div class="lc-sig">Global Clone 2 · alias of IC2 · the most abundant lineage worldwide</div></div><div class="lineage-card" style="--lc: #06b6d4;"><div class="lc-name">IC1</div><div class="lc-sig">Pasteur international clone 1 · --ic IC1</div></div><div class="lineage-card" style="--lc: #0891b2;"><div class="lc-name">IC2</div><div class="lc-sig">Pasteur international clone 2 · --ic IC2</div></div><div class="lineage-card" style="--lc: #155e75;"><div class="lc-name">IC3</div><div class="lc-sig">Pasteur international clone 3 · --ic IC3</div></div><div class="lineage-card" style="--lc: #115e59;"><div class="lc-name">IC4</div><div class="lc-sig">Pasteur international clone 4 · --ic IC4</div></div><div class="lineage-card" style="--lc: #0f766e;"><div class="lc-name">IC5</div><div class="lc-sig">Pasteur international clone 5 · --ic IC5</div></div><div class="lineage-card" style="--lc: #134e4a;"><div class="lc-name">IC6</div><div class="lc-sig">Pasteur international clone 6 · --ic IC6</div></div><div class="lineage-card" style="--lc: #0e7490;"><div class="lc-name">IC7</div><div class="lc-sig">Pasteur international clone 7 · --ic IC7</div></div><div class="lineage-card" style="--lc: #0d9488;"><div class="lc-name">IC8</div><div class="lc-sig">Pasteur international clone 8 · --ic IC8</div></div><div class="lineage-card" style="--lc: #14b8a6;"><div class="lc-name">IC9</div><div class="lc-sig">Pasteur international clone 9 · --ic IC9</div></div><div class="lineage-card" style="--lc: #7c3aed;"><div class="lc-name">ST25</div><div class="lc-sig">Oxford MLST scheme · --lineage ST25 (--st uses Pasteur)</div></div><div class="lineage-card" style="--lc: #6d28d9;"><div class="lc-name">ST92</div><div class="lc-sig">Oxford MLST scheme · --lineage ST92</div></div><div class="lineage-card" style="--lc: #5b21b6;"><div class="lc-name">ST195</div><div class="lc-sig">Oxford MLST scheme · --lineage ST195</div></div><div class="lineage-card" style="--lc: #4c1d95;"><div class="lc-name">ST208</div><div class="lc-sig">Oxford MLST scheme · --lineage ST208</div></div><div class="lineage-card" style="--lc: #3b0764;"><div class="lc-name">ST218</div><div class="lc-sig">Oxford MLST scheme · --lineage ST218</div></div></div>
+        </section>
+
+        <!-- ============ EXAMPLES GALLERY ============ -->
+        <section class="manual-section" id="examples">
+            <h2>📚 Example Queries</h2>
+            <p class="lead">
+                Copy-paste any of these commands. The full gallery is also available in the
+                terminal with <code>abyss --examples</code>. Counts quoted in the notes are real
+                verified outputs from data release v1.0.0.
+            </p>
+            <h3 id="ex-counting">📊 Counting Genomes</h3><p>Get a number fast — perfect for checking how much data exists before you commit to downloading.</p><div class="example-list"><div class="example-item"><div class="ex-title">IC2 — Global Clone 2</div><div class="ex-desc">The most sequenced A. baumannii lineage worldwide.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 --count</span></code></pre></div><div class="ex-note">💡 Returns 33,164 genomes (CLI data release v1.0.0).</div></div><div class="example-item"><div class="ex-title">Carbapenem-resistant isolates in Europe</div><div class="ex-desc">Any acquired carbapenemase — OXA-23, OXA-24/40, OXA-58, NDM, KPC, IMP, VIM.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --crab --continent Europe --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">OXA-23 producers in Asia</div><div class="ex-desc">The dominant carbapenemase in Asia-Pacific A. baumannii.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --amr blaOXA-23 --continent Asia --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">A specific capsule type</div><div class="ex-desc">Kaptive 3 K-locus results.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --kl KL2 --count</span></code></pre></div></div></div><h3 id="ex-export">📤 Exporting Accessions</h3><p>Every query exports a clean accession list. You can also export metadata tables, BioSamples, and BioProjects in one command.</p><div class="example-list"><div class="example-item"><div class="ex-title">Plain-text accession list</div><div class="ex-desc">The format 95% of downstream pipelines actually consume.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 -o ic2.txt</span></code></pre></div></div><div class="example-item"><div class="ex-title">Metadata table AND accession list together</div><div class="ex-desc">One command → two files. Verify the rows, then feed the list downstream.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --crab --format tsv,accession -o crab_results</span></code></pre></div></div><div class="example-item"><div class="ex-title">Everything, all at once</div><div class="ex-desc">CSV + JSON + accession list — three files, one command.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --amr blaOXA-23 --format csv,json,accession -o oxa23</span></code></pre></div></div></div><h3 id="ex-typing">🧬 Typing Filters</h3><p>Both MLST schemes, Kaptive 3 capsule typing, and intrinsic OXA variants.</p><div class="example-list"><div class="example-item"><div class="ex-title">Pasteur ST2</div><div class="ex-desc">The Pasteur scheme ST of Global Clone 2.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --st 2 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">Oxford ST208</div><div class="ex-desc">The Oxford scheme is widely used for A. baumannii in Europe.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --oxford-st 208 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">IC5</div><div class="ex-desc">Pasteur international clone 5.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC5 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">KL49 with OCL10</div><div class="ex-desc">A specific capsule K/O combination.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --kl KL49 --ocl OCL10 --count</span></code></pre></div><div class="ex-note">💡 Returns 34 genomes (verified).</div></div></div><h3 id="ex-combo">🔗 Combined Typing (ST-KL:OCL · ST-KL · ST-OCL)</h3><p>Exact-match keys that combine ST with the Kaptive 3 capsule loci. Comma = OR within each flag.</p><div class="example-list"><div class="example-item"><div class="ex-title">Full triple: ST-KL:OCL</div><div class="ex-desc">The most precise typing key in ABYSS.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --combo ST1013-KL171:OCL4 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">ST-KL pair</div><div class="ex-desc">Sequence type plus K-locus.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ksk ST1013-KL171,ST1013-KL201 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">ST-OCL pair</div><div class="ex-desc">Sequence type plus OC-locus.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --kso ST1013-OCL4 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">Discover stored values</div><div class="ex-desc">Never guess — list what actually exists in the data.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --list combo</span></code></pre></div><div class="ex-note">💡 Also: --list ksk · --list kso · --list kl · --list oxa</div></div></div><h3 id="ex-geo">🌍 Geography and Source</h3><p>Combine genotype with country, continent, region, and isolation source — the core of surveillance.</p><div class="example-list"><div class="example-item"><div class="ex-title">All European genomes</div><div class="ex-desc">Continent-level filtering.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --continent Europe --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">Bloodstream isolates from Brazil</div><div class="ex-desc">Country + source combined.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --country Brazil --source blood --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">A sub-country region</div><div class="ex-desc">Region strings come from NCBI BioSample metadata.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --region &quot;Sao Paulo&quot; --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">ICU super-group</div><div class="ex-desc">Super-group labels (ICU, Environmental, ...) group related settings.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --super-group ICU --count</span></code></pre></div></div></div><h3 id="ex-genes">💊 Resistance and Gene Content</h3><p>Filter by gene content across the AMR, virulence, and plasmid modules. Match ALL (default) or ANY with --any.</p><div class="example-list"><div class="example-item"><div class="ex-title">NDM carriers</div><div class="ex-desc">The metallo-beta-lactamase that haunts surveillance programs.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --amr blaNDM --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">Two carbapenemases, match ANY</div><div class="ex-desc">OXA-23 OR OXA-24 — the OR logic via --any.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --amr blaOXA-23,blaOXA-24 --any --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">Plasmid replicon filter</div><div class="ex-desc">Find genomes carrying a specific plasmid replicon.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --plasmid IncP1 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">Exclude NDM carriers</div><div class="ex-desc">--not-* flags drop genomes matching ANY listed value.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC1,IC2 --not-amr blaNDM --count</span></code></pre></div></div></div><h3 id="ex-quality">⚙️ Quality Filters</h3><p>Restrict to high-quality assemblies using assembly level and CheckM estimates.</p><div class="example-list"><div class="example-item"><div class="ex-title">Complete genomes only</div><div class="ex-desc">Best for pangenome and plasmid reconstruction work.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --complete-only --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">High-completeness drafts</div><div class="ex-desc">At least 95% CheckM completeness.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --min-completeness 95 --count</span></code></pre></div></div><div class="example-item"><div class="ex-title">Complete AND clean</div><div class="ex-desc">Complete genomes with at most 2% contamination.</div><div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --complete-only --max-contamination 2 --count</span></code></pre></div></div></div>
+        </section>
+
+        <!-- ============ OUTPUT FORMATS ============ -->
+        <section class="manual-section" id="formats">
+            <h2>📤 Output Formats</h2>
+            <p class="lead">
+                Request several formats in one run with <code>--format</code>. The extension is
+                added automatically per format.
+            </p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --crab --format tsv,accession -o crab_results</span>
+<span class="comment"># produces crab_results.tsv + crab_results.txt</span></code></pre></div>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --amr blaOXA-23 --format csv,json,accession -o oxa23</span>
+<span class="comment"># produces .csv, .json, and .txt</span></code></pre></div>
+            <h3>Which format should I use?</h3>
+            <table class="flag-table">
+                <thead><tr><th>Format</th><th>Best for</th><th>Extension</th></tr></thead>
+                <tbody>
+                    <tr><td><code>accession</code></td><td>Downstream NCBI <code>datasets</code> downloads, pipeline input (default)</td><td><code>.txt</code></td></tr>
+                    <tr><td><code>tsv</code></td><td>Excel, R, pandas, awk — tab-separated metadata</td><td><code>.tsv</code></td></tr>
+                    <tr><td><code>csv</code></td><td>Sharing with collaborators who prefer CSV</td><td><code>.csv</code></td></tr>
+                    <tr><td><code>json</code></td><td>Web apps, jq, reproducible archival</td><td><code>.json</code></td></tr>
+                    <tr><td><code>biosample</code></td><td>Sample-level metadata, SRA cross-referencing</td><td><code>_biosamples.txt</code></td></tr>
+                    <tr><td><code>bioproject</code></td><td>Study-level bulk tracking</td><td><code>_bioprojects.txt</code></td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ============ CONFIGS ============ -->
+        <section class="manual-section" id="config">
+            <h2>🔁 Reproducible Configs</h2>
+            <p class="lead">
+                For recurring surveillance tasks, save your query as a JSON config file and
+                share it with collaborators — same data release, byte-for-byte identical results.
+            </p>
+            <h3>Create <code>ic2_surveillance.json</code></h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">{
+  &quot;ic&quot;: &quot;IC2&quot;,
+  &quot;source&quot;: &quot;blood&quot;,
+  &quot;crab&quot;: true,
+  &quot;year&quot;: &quot;2020-2025&quot;,
+  &quot;format&quot;: &quot;tsv,accession&quot;,
+  &quot;output&quot;: &quot;ic2_surveillance_2020_2025&quot;
+}</span>
+<span class="comment"># ic2_surveillance.json — plain JSON, one key per flag</span></code></pre></div>
+            <h3>Run it</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --config ic2_surveillance.json</span></code></pre></div>
+            <h3>Override a config value from the command line</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --config ic2_surveillance.json --country Ghana</span>
+<span class="comment"># same query, restricted to Ghana</span></code></pre></div>
+            <div class="callout success">
+                <strong>Reproducibility guarantee:</strong> config values are defaults — any
+                command-line flag overrides the matching config field. Quote
+                <code>abyss --version</code> output alongside the config and your collaborator
+                reproduces your exact result set.
+            </div>
+        </section>
+
+        <!-- ============ PIPELINE ============ -->
+        <section class="manual-section" id="pipeline">
+            <h2>⚙️ Pipeline Integration</h2>
+            <p class="lead">
+                <code>abyss</code> reads from its data directory, writes to stdout or files, and
+                plays well with pipes. Always pass <code>-q</code> in scripts so only data
+                reaches stdout.
+            </p>
+            <h3>Download genomes directly with NCBI datasets</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 -q -o ic2.txt &amp;&amp; datasets download genome accession --inputfile ic2.txt --filename ic2.zip</span>
+<span class="comment"># No intermediate bookkeeping — export, then download</span></code></pre></div>
+            <h3>Count without the banner</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 -q --count</span>
+<span class="comment"># Count only, banner suppressed</span></code></pre></div>
+            <h3>Raw reads with fastq-dl</h3>
+            <p>Export BioSample accessions, then resolve runs and pull reads:</p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --ic IC2 --format biosample -o ic2 &amp;&amp; fastq-dl --accession-list ic2_biosamples.txt -o reads/</span>
+<span class="comment"># BioSamples out, raw reads in</span></code></pre></div>
+            <h3>Snakemake rule</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd"># Snakemake rule
+rule export_ic2:
+    output: &quot;data/ic2_accessions.txt&quot;
+    shell:
+        &quot;abyss --ic IC2 -q -o data/ic2&quot;</span></code></pre></div>
+            <div class="callout warn">
+                <strong>Quiet mode matters:</strong> always pass <code>-q</code> when calling
+                <code>abyss</code> from a pipeline. It suppresses the ASCII-art banner, quote and
+                footer — the only thing on stdout is the data.
+            </div>
+        </section>
+
+        <!-- ============ TSV RECIPES ============ -->
+        <section class="manual-section" id="tsv-recipes">
+            <h2>🧮 grep/awk Recipes over the Downloads TSVs</h2>
+            <p class="lead">
+                Every ABYSS table is downloadable from the
+                <a href="downloads.html">Downloads page</a> as gzipped TSV — the same tables the
+                web pages are built from. Here are field-tested one-liners. Always inspect the
+                header first so your column numbers are right.
+            </p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">zcat data/amr_all.tsv.gz | head -1 | tr '\t' '\n' | nl</span>
+<span class="comment"># Always number the columns first</span></code></pre></div>
+            <h3>Which genomes carry blaOXA-23?</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">zcat data/amr_all.tsv.gz | awk -F'\t' '$2 == &quot;blaOXA-23_1&quot;' | cut -f1 | head</span>
+<span class="comment"># Adjust $2 to your gene column</span></code></pre></div>
+            <h3>Count AMR rows per gene, sorted</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">zcat data/amr_all.tsv.gz | awk -F'\t' 'NR&gt;1 {c[$2]++} END {for (g in c) print c[g], g}' | sort -rn | head -20</span>
+<span class="comment"># Top 20 AMR genes by genome count</span></code></pre></div>
+            <h3>Join-free metadata slice: country counts for one year</h3>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">zcat data/abyss_metadata.tsv.gz | awk -F'\t' '$5 == &quot;2023&quot; {c[$3]++} END {for (k in c) print c[k], k}' | sort -rn | head</span>
+<span class="comment"># Adjust $5/$3 to your year/country columns</span></code></pre></div>
+            <div class="callout info">
+                <strong>Tip:</strong> the CLI does all of this with pre-computed lookups and is
+                usually faster than a raw scan — use the TSV recipes for quick ad-hoc checks or
+                when you need columns the CLI does not expose.
+            </div>
+        </section>
+
+        <!-- ============ TROUBLESHOOTING ============ -->
+        <section class="manual-section" id="diagnostics">
+            <h2>🐞 Troubleshooting</h2>
+
+            <h3>Zero matches — but the query should work?</h3>
+            <p>
+                Run with <code>--debug</code> to see exactly where the count drops. Common causes:
+                a genotype that does not exist in nature, values not stored the way you typed
+                them (check with <code>--list FIELD</code>), or using <code>--oxa</code> for an
+                <em>acquired</em> carbapenemase (use <code>--amr</code> for those).
+            </p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --st 2 --kl KL49 --debug --count</span>
+<span class="comment"># shows which filter drops the rows</span></code></pre></div>
+            <h3>Web counts differ from CLI counts</h3>
+            <p>
+                The web pages are rebuilt continuously from the merged tables, while the CLI
+                ships a fixed data release. IC2 is <code>35,060</code> (59.3%) on the web but
+                <code>33,164</code> in CLI data release v1.0.0 — both are correct for
+                their snapshot. Always quote <code>abyss --version</code> with CLI counts.
+            </p>
+            <h3>Command not found: abyss</h3>
+            <p>
+                If you installed with <code>pipx</code> or <code>uv tool</code>, make sure its bin
+                directory is on your <code>PATH</code>. Reinstall if needed:
+            </p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">pipx install --force abyss-db-cli</span></code></pre></div>
+            <h3>Wrong data directory</h3>
+            <p>Point the CLI explicitly at the data you want:</p>
+            <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre><code><span class="prompt">$ </span><span class="cmd">abyss --data-dir /path/to/abyss-db-cli/data --list ic</span></code></pre></div>
+            <h3>Still stuck?</h3>
+            <p>
+                Open an issue at
+                <a href="https://github.com/bbeckley-hub/abyss-db-cli/issues" target="_blank">github.com/bbeckley-hub/abyss-db-cli/issues</a>
+                — include your exact command and the <code>--debug</code> output.
+            </p>
+        </section>
+
+        <!-- ============ COMMANDS ============ -->
+        <section class="manual-section" id="commands">
+            <h2>💻 Built-in Commands</h2>
+            <p class="lead">The CLI documents itself — you don't have to remember this manual.</p>
+            <table class="flag-table">
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>abyss</code></td><td>Bare invocation — shows help and a quick-start hint</td></tr>
+                    <tr><td><code>abyss --examples</code></td><td>Full gallery of example queries (same as this page's gallery)</td></tr>
+                    <tr><td><code>abyss --about</code></td><td>Author, affiliation, citations, and links</td></tr>
+                    <tr><td><code>abyss --list FIELD</code></td><td>List unique values for a field (ic, oxa, kl, ocl, st, oxford_st, combo, ksk, kso, country, continent, region, source, host, super_group, year, assembly_level, refseq_category)</td></tr>
+                    <tr><td><code>abyss --help</code></td><td>Formal argparse help — full flag reference</td></tr>
+                    <tr><td><code>abyss --version</code></td><td>CLI version and bundled data version</td></tr>
+                </tbody>
+            </table>
+            <div class="callout info">
+                <strong>Pro tip:</strong> try <code>abyss --examples</code> right now — it prints
+                the same gallery you see on this page, straight from the terminal.
+            </div>
+        </section>
+
+        <!-- ============ SOURCES ============ -->
+        <section class="manual-section" id="sources">
+            <h2>📖 Data Sources &amp; Methods</h2>
+            <p class="lead">
+                Every typing layer behind <code>abyss</code> comes from a published, species-optimized
+                method. Cite them alongside ABYSS.
+            </p>
+            <ul>
+                <li><strong>MLST — Pasteur scheme:</strong> <a href="https://pubmlst.org/organisms/acinetobacter-baumannii" target="_blank">PubMLST / Institut Pasteur</a> <em>A. baumannii</em> MLST (ST, IC).</li>
+                <li><strong>MLST — Oxford scheme:</strong> Oxford <em>A. baumannii</em> MLST (<code>--oxford-st</code>).</li>
+                <li><strong>Capsule (KL / OCL):</strong> Kaptive 3 — Stanton TD, Holt KE, Wyres KL, et al. <em>Microbial Genomics</em> 2025;11(6):001428.</li>
+                <li><strong>OXA variants:</strong> intrinsic OXA-51-like line typing with acquired-carbapenemase separation (<code>--oxa</code> vs <code>--amr</code>).</li>
+                <li><strong>Gene annotation layer (AMR · VFDB · Plasmid):</strong> AcinetoScope — <em>Scientific Reports</em> 2026, <a href="https://doi.org/10.1038/s41598-026-70189-y" target="_blank">doi:10.1038/s41598-026-70189-y</a>.</li>
+                <li><strong>Metadata:</strong> NCBI Assembly / BioSample (country, source, host, year, collection dates).</li>
+            </ul>
+            <div class="callout info">
+                <strong>Full citations and the web-platform methods:</strong> see the
+                <a href="about.html">About page</a> and the
+                <a href="downloads.html">Downloads page</a> (bundled TSVs with per-table schemas).
+            </div>
+        </section>
+
+        <!-- ============ SUPPORT ============ -->
+        <section class="manual-section" style="background:linear-gradient(135deg,#0a1628 0%,#1e293b 100%);color:white;border-left:6px solid var(--accent);">
+            <h2 style="color:white;border-bottom-color:rgba(13,148,136,0.4);">⭐ Support the Project</h2>
+            <p style="color:#cbd5e1;font-size:1.05em;line-height:1.75;">
+                ABYSS CLI is developed and maintained by
+                <strong style="color:#f8fafc;">Brown Beckley</strong>
+                (University of Ghana Medical School, Accra, Ghana) as part of the <strong style="color:#d4af37;">ARGUS</strong>
+                initiative — an independent, unfunded project.
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px;">
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:18px 20px;">
+                    <div style="font-size:1.8em;margin-bottom:8px;">⭐</div>
+                    <div style="font-weight:800;font-size:1em;margin-bottom:6px;color:var(--accent-light);">Star the repo</div>
+                    <div style="font-size:0.88em;color:#cbd5e1;line-height:1.5;margin-bottom:12px;">
+                        A GitHub star helps other researchers discover ABYSS.
+                    </div>
+                    <a href="https://github.com/bbeckley-hub/abyss-db-cli" target="_blank"
+                       style="display:inline-block;padding:8px 16px;background:var(--accent);color:white;border-radius:8px;text-decoration:none;font-weight:800;font-size:0.85em;">
+                        ⭐ Star on GitHub
+                    </a>
+                </div>
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:18px 20px;">
+                    <div style="font-size:1.8em;margin-bottom:8px;">🐛</div>
+                    <div style="font-weight:800;font-size:1em;margin-bottom:6px;color:var(--accent-light);">Report bugs</div>
+                    <div style="font-size:0.88em;color:#cbd5e1;line-height:1.5;margin-bottom:12px;">
+                        Found an error? Open an issue — every report improves the resource.
+                    </div>
+                    <a href="https://github.com/bbeckley-hub/abyss-db-cli/issues" target="_blank"
+                       style="display:inline-block;padding:8px 16px;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.2);border-radius:8px;text-decoration:none;font-weight:700;font-size:0.85em;">
+                        🐛 Open an issue
+                    </a>
+                </div>
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:18px 20px;">
+                    <div style="font-size:1.8em;margin-bottom:8px;">🧬</div>
+                    <div style="font-weight:800;font-size:1em;margin-bottom:6px;color:var(--accent-light);">ARGUS family</div>
+                    <div style="font-size:0.88em;color:#cbd5e1;line-height:1.5;margin-bottom:12px;">
+                        ABYSS is one of the ARGUS ESKAPE-pathogen surveillance resources.
+                    </div>
+                    <a href="https://argus-db.org/" target="_blank"
+                       style="display:inline-block;padding:8px 16px;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.2);border-radius:8px;text-decoration:none;font-weight:700;font-size:0.85em;">
+                        🧬 Visit ARGUS
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<style>
+/* ── Comprehensive footer v1 (SAURUS layout, teal/white) ── */
+.argus-footer{background:linear-gradient(160deg,#042f2e 0%,#0a1628 100%);color:#a7f3d0;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}
+.argus-footer a{color:#cbd5e1;text-decoration:none;}
+.argus-footer .sf-star{display:inline-block;background:rgba(13,148,136,0.15);border:1px solid rgba(94,234,212,0.35);color:#5eead4;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}
+.argus-footer .sf-star:hover{background:rgba(13,148,136,0.3);}
+.sf-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+.sf-grid{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}
+.sf-logo{font-size:1.55em;font-weight:900;color:#5eead4;letter-spacing:1.5px;margin-bottom:10px;}
+.sf-fullname{color:#e2e8f0;font-weight:600;line-height:1.5;margin-bottom:12px;}
+.sf-mission{color:#94a3b8;margin-bottom:12px;}
+.sf-mission em{color:#cbd5e1;font-style:italic;}
+.sf-affil{color:#64748b;font-size:0.92em;margin-bottom:14px;}
+.sf-head{color:#5eead4;font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(94,234,212,0.2);}
+.sf-col ul{list-style:none;margin:0;padding:0;}
+.sf-col li{margin-bottom:9px;}
+.sf-col a{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}
+.sf-col a:hover{color:#5eead4;border-bottom-color:#5eead4;}
+.sf-band{background:rgba(255,255,255,0.03);border-top:1px solid rgba(94,234,212,0.12);padding:15px 0;}
+.sf-band strong{color:#5eead4;font-weight:800;}
+.sf-band a{color:#5eead4;text-decoration:none;font-weight:600;}
+.sf-band a:hover{text-decoration:underline;}
+.sf-bottom{border-top:1px solid rgba(94,234,212,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}
+.sf-legal{color:#64748b;font-size:0.9em;}
+.sf-legal a{color:#94a3b8;text-decoration:none;}
+.sf-legal a:hover{color:#5eead4;}
+.sf-argus{color:var(--gold);font-weight:800;}
+@media (max-width:900px){.sf-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.sf-grid{grid-template-columns:1fr;}.sf-bottom{flex-direction:column;text-align:center;}}
+</style>
+<footer class="argus-footer">
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">ABYSS</div>
+        <div class="sf-fullname">Acinetobacter baumannii Yielding Surveillance System</div>
+        <p class="sf-mission">Over 59,000 publicly sequenced <em>A. baumannii</em> genomes —
+        Pasteur MLST, Kaptive&nbsp;3 K-locus/OCL capsule typing, and a curated AMR gene layer,
+        queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/abyss">⭐ Star the ABYSS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">🛠️ Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accession access</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-fsspec">ARGUS-fsspec</a> — stream data bundles from anywhere</li>
+          <li><a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a> — HPC typing pipeline</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">📚 Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle</li>
+          <li><a href="https://pubmlst.org/organisms/acinetobacter-baumannii">PubMLST</a> — Pasteur &amp; Oxford MLST</li>
+          <li><a href="https://github.com/klebgenomics/Kaptive">Kaptive 3</a> — KL/OCL · <em>Microb Genom</em> 2025;11(6):001428</li>
+          <li><a href="https://www.mgc.ac.cn/cgi-bin/VFs/v5main.cgi">VFDB</a> — virulence factors</li>
+          <li><a href="https://cge.food.dtu.dk/services/PlasmidFinder/">PlasmidFinder (CGE)</a> — plasmid replicons</li>
+          <li>Gene annotations: Shelenkov et al. (2024)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">✉️ Cite &amp; Contact</div>
+        <ul>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/abyss/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — ABYSS is an independent, unfunded project, developed and maintained by a single author. Part of the <span class="sf-argus">ARGUS</span> family.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/abyss/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data updated 2026-12-04</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+<script>
+function copyCode(btn) {
+    const pre = btn.nextElementSibling;
+    const text = pre.innerText.replace(/^\$ /gm, '').replace(/^# .*$/gm, '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = '✓ Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove('copied');
+        }, 1500);
+    });
+}
+const sections = document.querySelectorAll('.manual-section');
+const tocLinks = document.querySelectorAll('.toc a');
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const id = entry.target.id;
+            tocLinks.forEach(a => {
+                a.style.background = a.getAttribute('href') === '#' + id ? 'rgba(13,148,136,0.15)' : '';
+                a.style.color = a.getAttribute('href') === '#' + id ? 'var(--navy)' : '';
+                a.style.fontWeight = a.getAttribute('href') === '#' + id ? '700' : '';
+            });
+        }
+    });
+}, { rootMargin: '-100px 0px -80% 0px' });
+sections.forEach(s => observer.observe(s));
+
+const toTopBtn = document.getElementById('to-top');
+const toggleToTop = () => toTopBtn.classList.toggle('visible', window.scrollY > 600);
+window.addEventListener('scroll', toggleToTop, { passive: true });
+toggleToTop();
+toTopBtn.addEventListener('click', () => window.scrollTo(0, 0));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trends — ABYSS</title>
+<style>
+
+:root { --gold:#d4af37; --navy:#0a1628; --navy-2:#1e293b; --accent:#0d9488;
+        --bg:#f8fafc; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+       background:var(--bg); color:var(--text); line-height:1.5; }
+
+.argus-nav { background:var(--navy); color:white; padding:20px 32px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.15); position:sticky; top:0; z-index:100;
+    border-bottom:2px solid #0d948844; }
+.argus-nav .brand { display:flex; align-items:center; gap:20px; text-decoration:none; flex-shrink:0; }
+.argus-nav .brand-emoji { font-size:5.6em; line-height:1;
+    filter:drop-shadow(0 0 14px #0d9488aa); flex-shrink:0; }
+.argus-nav .brand-text { display:flex; flex-direction:column; gap:3px; }
+.argus-nav .brand-name { font-weight:900; font-size:3.45em; letter-spacing:2px;
+    color:var(--gold); line-height:1; }
+.argus-nav .brand-tagline { font-size:1em; font-weight:400; color:#94a3b8;
+    line-height:1.15; max-width:520px; }
+.argus-nav .links { display:flex; gap:3px; align-items:center; flex-wrap:wrap; }
+.argus-nav .links a { color:#cbd5e1; text-decoration:none;
+    padding:7px 12px; border-radius:6px; font-size:0.84em; font-weight:500;
+    transition:all 0.15s; white-space:nowrap; }
+.argus-nav .links a:hover { background:rgba(255,255,255,0.08); color:white; }
+.argus-nav .links a.active { background:var(--accent); color:white; font-weight:700;
+    box-shadow:0 3px 10px #0d948866; }
+
+.page-header {
+    background:
+        radial-gradient(circle at 20% 30%, #0d948826 0%, transparent 55%),
+        radial-gradient(circle at 80% 70%, #06b6d41a 0%, transparent 45%),
+        linear-gradient(135deg, #0a1628 0%, #042f2e 55%, #134e4a 100%);
+    color:white; padding:44px 32px 36px;
+    position:relative; overflow:hidden; }
+.page-header::before { content:''; position:absolute; inset:0;
+    background-image:radial-gradient(circle,rgba(255,255,255,0.08) 1px,transparent 1px);
+    background-size:36px 36px; opacity:0.6; pointer-events:none; }
+.page-header h1 { font-size:2.6em; margin-bottom:6px; font-weight:900;
+    letter-spacing:-0.5px; line-height:1.1; position:relative; z-index:1; }
+.page-header .subtitle { color:#cbd5e1; font-size:1.05em; margin-bottom:26px;
+    max-width:900px; position:relative; z-index:1; }
+.stat-row { display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; max-width:1500px; position:relative; z-index:1; }
+.stat-card { background:rgba(255,255,255,0.055);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px; padding:14px 16px;
+    backdrop-filter:blur(8px); }
+.stat-card .value { font-size:1.65em; font-weight:900; color:white;
+    line-height:1.1; letter-spacing:-0.5px; }
+.stat-card .label { font-size:0.74em; color:#cbd5e1;
+    text-transform:uppercase; letter-spacing:0.6px;
+    margin-top:4px; font-weight:600; }
+
+main { max-width:1500px; margin:0 auto; padding:28px 32px 60px; }
+
+.controls { background:var(--card); border-radius:12px; padding:16px 20px;
+    border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom:24px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.range-wrap { display:flex; align-items:center; gap:10px; font-size:0.88em;
+    color:var(--muted); font-weight:600; }
+.range-wrap input[type=range] { width:220px; accent-color:var(--accent); }
+.range-wrap .year-label { font-family:'SF Mono',Monaco,monospace; font-weight:700;
+    color:var(--text); font-size:0.95em; min-width:100px; }
+.reset-btn { padding:9px 16px; border:none; border-radius:8px; background:#64748b;
+    color:white; font-weight:600; cursor:pointer; font-family:inherit; margin-left:auto; }
+.reset-btn:hover { background:#475569; }
+
+.chart-grid { display:grid; gap:22px; margin-bottom:24px; }
+.chart-grid.two { grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); }
+.chart-grid.full { grid-template-columns:1fr; }
+.chart-card { background:var(--card); border-radius:14px; border:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(0,0,0,0.04); padding:20px 22px; }
+.chart-card h3 { font-size:1.05em; color:var(--navy); font-weight:800; margin-bottom:4px; }
+.chart-card .chart-sub { font-size:0.82em; color:var(--muted); margin-bottom:16px; }
+.chart-canvas-wrap { position:relative; height:340px; }
+.chart-canvas-wrap.tall { height:460px; }
+
+.note-block { background:linear-gradient(135deg,#f0fdfa 0%,#ccfbf1 100%);
+    border-left:6px solid var(--accent); border-radius:12px; padding:18px 22px;
+    margin:24px 0; color:#134e4a; font-size:0.92em; line-height:1.6; }
+.note-block strong { color:#115e59; }
+.note-block a { color:#0f766e; font-weight:700; }
+
+.argus-footer { background:var(--navy); color:#94a3b8; padding:40px 32px;
+    text-align:center; font-size:0.88em; border-top:2px solid #0d948833; }
+.argus-footer .footer-line { margin:8px 0; }
+.argus-footer a { color:var(--gold); text-decoration:none; font-weight:600; }
+.argus-footer a:hover { text-decoration:underline; }
+.argus-footer .full-name { color:#cbd5e1; font-size:1em;
+    letter-spacing:0.2px; margin-bottom:14px; }
+.argus-footer .full-name strong { color:var(--gold); }
+
+@media (max-width:900px) {
+    .argus-nav { flex-direction:column; align-items:flex-start; gap:12px; }
+    .argus-nav .brand-tagline { max-width:100%; }
+    .argus-nav .brand-emoji { font-size:3.6em; }
+    .argus-nav .brand-name { font-size:2.2em; }
+    .chart-grid.two { grid-template-columns:1fr; }
+}
+@media (max-width:700px) {
+    .page-header { padding:28px 20px 24px; }
+    main { padding:20px 16px 40px; }
+    .argus-nav { padding:14px 16px; }
+    .range-wrap input[type=range] { width:140px; }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="argus-nav">
+    <a class="brand" href="index.html">
+        <span class="brand-emoji">🌊</span>
+        <span class="brand-text">
+            <span class="brand-name"><span style="color:#0d9488">A</span><span style="color:#14b8a6">B</span><span style="color:#06b6d4">Y</span><span style="color:#0891b2">S</span><span style="color:#155e75">S</span></span>
+            <span class="brand-tagline">Acinetobacter baumannii Yielding Surveillance System</span>
+        </span>
+    </a>
+    <div class="links"><a href="index.html">Home</a>
+<a href="pages/mlst.html">MLST</a>
+<a href="pages/capsule.html">Capsule</a>
+<a href="master.html">Master</a>
+<a href="pages/amr.html">AMR</a>
+<a href="pages/vfdb.html">Virulence</a>
+<a href="pages/plasmid.html">Plasmid</a>
+<a href="statistics.html">Statistics</a>
+<a href="geography.html">Geography</a>
+<a href="trends.html" class="active">Trends</a>
+<a href="compare.html">Compare</a>
+<a href="lineages.html">Lineages</a>
+<a href="downloads.html">Downloads</a>
+<a href="manual.html">CLI Manual</a>
+<a href="about.html">About</a></div>
+</nav>
+
+<header class="page-header">
+    <h1>📈 Temporal Trends</h1>
+    <div class="subtitle">How the collection, international clones, and carbapenemase carriage change over time</div>
+    <div class="stat-row" id="stat-row"></div>
+</header>
+
+<main>
+
+    <div class="controls">
+        <div class="range-wrap">
+            <label for="year-min">Year range</label>
+            <input type="range" id="year-min" min="1950" max="2026" value="1950">
+            <input type="range" id="year-max" min="1950" max="2026" value="2026">
+            <span class="year-label" id="year-label">1950 – 2026</span>
+        </div>
+        <button class="reset-btn" id="reset-filters">↺ Reset range</button>
+    </div>
+
+    <div class="chart-grid two">
+        <div class="chart-card">
+            <h3>🧬 Genomes sequenced per year</h3>
+            <div class="chart-sub">Collection year from NCBI BioSample</div>
+            <div class="chart-canvas-wrap"><canvas id="chartGpy"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>🌍 Continent share of sequencing output</h3>
+            <div class="chart-sub">Percent of genomes deposited per year, by continent</div>
+            <div class="chart-canvas-wrap"><canvas id="chartContinentShare"></canvas></div>
+        </div>
+    </div>
+
+    <div class="chart-grid full">
+        <div class="chart-card">
+            <h3>👑 International clone share over time</h3>
+            <div class="chart-sub">Stacked area — top 8 ICs plus Other/untyped (Pasteur MLST)</div>
+            <div class="chart-canvas-wrap tall"><canvas id="chartIc"></canvas></div>
+        </div>
+    </div>
+
+    <div class="chart-grid two">
+        <div class="chart-card">
+            <h3>🦠 IC2 share over time</h3>
+            <div class="chart-sub">3-year rolling average — the global clone</div>
+            <div class="chart-canvas-wrap"><canvas id="chartIc2"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>💊 Carbapenemase carriage over time</h3>
+            <div class="chart-sub">% of that year's genomes carrying each family — OXA-51 intrinsic excluded</div>
+            <div class="chart-canvas-wrap tall"><canvas id="chartCarba"></canvas></div>
+        </div>
+    </div>
+
+    <div class="chart-grid two">
+        <div class="chart-card">
+            <h3>🧬 Top Pasteur STs over time</h3>
+            <div class="chart-sub">Top 8 sequence types by total count</div>
+            <div class="chart-canvas-wrap tall"><canvas id="chartSt"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>🛡️ Top KL types over time</h3>
+            <div class="chart-sub">Kaptive 3 K-locus — top 8 by total count</div>
+            <div class="chart-canvas-wrap tall"><canvas id="chartKl"></canvas></div>
+        </div>
+    </div>
+
+    <div class="chart-grid full">
+        <div class="chart-card">
+            <h3>💉 Source composition over time</h3>
+            <div class="chart-sub">Stacked area — top 8 isolation sources plus Other</div>
+            <div class="chart-canvas-wrap tall"><canvas id="chartSource"></canvas></div>
+        </div>
+    </div>
+
+    <div class="note-block">
+        <strong>📊 Reading these trends</strong>
+        <p>Charts use the collection year from NCBI BioSample; only genomes with a plausible year
+        (1950–present) are shown. IC assignment follows Pasteur MLST; KL typing uses
+        <strong>Kaptive 3</strong> (Stanton TD, Holt KE, Wyres KL et al. <em>Microb Genom</em> 2025;11(6):001428).
+        Carbapenemase families are detected from the AMR gene layer — intrinsic
+        <em>bla<sub>OXA-51-like</sub></em> is excluded. Sequencing output reflects real epidemiology
+        plus deposition behaviour: a spike can mean a large study was published, not that infections
+        surged. The 3-year rolling average smooths submitter noise on IC2 share.</p>
+    </div>
+
+</main>
+
+<style>
+/* ── Comprehensive footer v1 (SAURUS layout, teal/white) ── */
+.argus-footer{background:linear-gradient(160deg,#042f2e 0%,#0a1628 100%);color:#a7f3d0;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}
+.argus-footer a{color:#cbd5e1;text-decoration:none;}
+.argus-footer .sf-star{display:inline-block;background:rgba(13,148,136,0.15);border:1px solid rgba(94,234,212,0.35);color:#5eead4;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}
+.argus-footer .sf-star:hover{background:rgba(13,148,136,0.3);}
+.sf-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+.sf-grid{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}
+.sf-logo{font-size:1.55em;font-weight:900;color:#5eead4;letter-spacing:1.5px;margin-bottom:10px;}
+.sf-fullname{color:#e2e8f0;font-weight:600;line-height:1.5;margin-bottom:12px;}
+.sf-mission{color:#94a3b8;margin-bottom:12px;}
+.sf-mission em{color:#cbd5e1;font-style:italic;}
+.sf-affil{color:#64748b;font-size:0.92em;margin-bottom:14px;}
+.sf-head{color:#5eead4;font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(94,234,212,0.2);}
+.sf-col ul{list-style:none;margin:0;padding:0;}
+.sf-col li{margin-bottom:9px;}
+.sf-col a{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}
+.sf-col a:hover{color:#5eead4;border-bottom-color:#5eead4;}
+.sf-band{background:rgba(255,255,255,0.03);border-top:1px solid rgba(94,234,212,0.12);padding:15px 0;}
+.sf-band strong{color:#5eead4;font-weight:800;}
+.sf-band a{color:#5eead4;text-decoration:none;font-weight:600;}
+.sf-band a:hover{text-decoration:underline;}
+.sf-bottom{border-top:1px solid rgba(94,234,212,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}
+.sf-legal{color:#64748b;font-size:0.9em;}
+.sf-legal a{color:#94a3b8;text-decoration:none;}
+.sf-legal a:hover{color:#5eead4;}
+.sf-argus{color:var(--gold);font-weight:800;}
+@media (max-width:900px){.sf-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.sf-grid{grid-template-columns:1fr;}.sf-bottom{flex-direction:column;text-align:center;}}
+</style>
+<footer class="argus-footer">
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">ABYSS</div>
+        <div class="sf-fullname">Acinetobacter baumannii Yielding Surveillance System</div>
+        <p class="sf-mission">Over 59,000 publicly sequenced <em>A. baumannii</em> genomes —
+        Pasteur MLST, Kaptive&nbsp;3 K-locus/OCL capsule typing, and a curated AMR gene layer,
+        queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/abyss">⭐ Star the ABYSS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">🛠️ Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accession access</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-fsspec">ARGUS-fsspec</a> — stream data bundles from anywhere</li>
+          <li><a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a> — HPC typing pipeline</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">📚 Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle</li>
+          <li><a href="https://pubmlst.org/organisms/acinetobacter-baumannii">PubMLST</a> — Pasteur &amp; Oxford MLST</li>
+          <li><a href="https://github.com/klebgenomics/Kaptive">Kaptive 3</a> — KL/OCL · <em>Microb Genom</em> 2025;11(6):001428</li>
+          <li><a href="https://www.mgc.ac.cn/cgi-bin/VFs/v5main.cgi">VFDB</a> — virulence factors</li>
+          <li><a href="https://cge.food.dtu.dk/services/PlasmidFinder/">PlasmidFinder (CGE)</a> — plasmid replicons</li>
+          <li>Gene annotations: Shelenkov et al. (2024)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">✉️ Cite &amp; Contact</div>
+        <ul>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/abyss/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — ABYSS is an independent, unfunded project, developed and maintained by a single author. Part of the <span class="sf-argus">ARGUS</span> family.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/abyss/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data updated 2026-12-04</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/chart.min.js"></script>
+<script>
+if (typeof Chart === 'undefined') {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');
+}
+</script>
+<script>
+
+const DATA = {"total_with_year": 56038, "total_all": 59160, "year_min": 1950, "year_max": 2026, "years": [1950, 1951, 1952, 1959, 1962, 1966, 1970, 1977, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], "genomes_per_year": [{"year": 1950, "n": 1}, {"year": 1951, "n": 3}, {"year": 1952, "n": 1}, {"year": 1959, "n": 1}, {"year": 1962, "n": 1}, {"year": 1966, "n": 2}, {"year": 1970, "n": 2}, {"year": 1977, "n": 2}, {"year": 1979, "n": 3}, {"year": 1980, "n": 4}, {"year": 1981, "n": 3}, {"year": 1982, "n": 8}, {"year": 1983, "n": 2}, {"year": 1984, "n": 6}, {"year": 1985, "n": 6}, {"year": 1986, "n": 3}, {"year": 1987, "n": 2}, {"year": 1989, "n": 2}, {"year": 1990, "n": 1}, {"year": 1991, "n": 3}, {"year": 1992, "n": 8}, {"year": 1993, "n": 16}, {"year": 1994, "n": 14}, {"year": 1995, "n": 7}, {"year": 1996, "n": 15}, {"year": 1997, "n": 28}, {"year": 1998, "n": 24}, {"year": 1999, "n": 18}, {"year": 2000, "n": 46}, {"year": 2001, "n": 97}, {"year": 2002, "n": 80}, {"year": 2003, "n": 302}, {"year": 2004, "n": 403}, {"year": 2005, "n": 228}, {"year": 2006, "n": 302}, {"year": 2007, "n": 351}, {"year": 2008, "n": 311}, {"year": 2009, "n": 325}, {"year": 2010, "n": 508}, {"year": 2011, "n": 589}, {"year": 2012, "n": 621}, {"year": 2013, "n": 917}, {"year": 2014, "n": 1171}, {"year": 2015, "n": 1489}, {"year": 2016, "n": 1751}, {"year": 2017, "n": 1630}, {"year": 2018, "n": 2543}, {"year": 2019, "n": 4936}, {"year": 2020, "n": 3234}, {"year": 2021, "n": 5583}, {"year": 2022, "n": 5180}, {"year": 2023, "n": 6179}, {"year": 2024, "n": 7090}, {"year": 2025, "n": 7395}, {"year": 2026, "n": 2591}], "continents": ["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Other/Unknown"], "cont_share": [{"year": 1950, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 100.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1951, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 100.0}, {"year": 1952, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1959, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 100.0}, {"year": 1962, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1966, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 100.0}, {"year": 1970, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 100.0}, {"year": 1977, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 50.0}, {"year": 1979, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1980, "Africa": 0.0, "Asia": 0.0, "Europe": 50.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1981, "Africa": 0.0, "Asia": 0.0, "Europe": 100.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1982, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 50.0}, {"year": 1983, "Africa": 0.0, "Asia": 0.0, "Europe": 50.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 50.0}, {"year": 1984, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 66.67}, {"year": 1985, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 33.33}, {"year": 1986, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 33.33, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 33.33}, {"year": 1987, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 50.0}, {"year": 1989, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 50.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1990, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1991, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 33.33, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 33.33}, {"year": 1992, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.0}, {"year": 1993, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 6.25, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 6.25}, {"year": 1994, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 14.29, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 21.43}, {"year": 1995, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 71.43}, {"year": 1996, "Africa": 0.0, "Asia": 0.0, "Europe": 6.67, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 46.67}, {"year": 1997, "Africa": 0.0, "Asia": 14.29, "Europe": 3.57, "North America": 3.57, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 39.29}, {"year": 1998, "Africa": 0.0, "Asia": 8.33, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 66.67}, {"year": 1999, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 11.11, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 27.78}, {"year": 2000, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 0.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 54.35}, {"year": 2001, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 1.03, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 44.33}, {"year": 2002, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 2.5, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 47.5}, {"year": 2003, "Africa": 0.0, "Asia": 0.0, "Europe": 0.33, "North America": 13.58, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 24.83}, {"year": 2004, "Africa": 0.0, "Asia": 0.0, "Europe": 0.25, "North America": 20.84, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 20.35}, {"year": 2005, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 6.58, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 18.86}, {"year": 2006, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 7.95, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 32.12}, {"year": 2007, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 31.34, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 22.79}, {"year": 2008, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 23.47, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 33.44}, {"year": 2009, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 32.0, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 27.69}, {"year": 2010, "Africa": 0.0, "Asia": 0.0, "Europe": 0.39, "North America": 6.69, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 35.04}, {"year": 2011, "Africa": 0.0, "Asia": 0.34, "Europe": 0.68, "North America": 8.66, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 29.03}, {"year": 2012, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 4.99, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 40.1}, {"year": 2013, "Africa": 0.0, "Asia": 0.22, "Europe": 0.11, "North America": 6.87, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 39.8}, {"year": 2014, "Africa": 0.0, "Asia": 0.17, "Europe": 1.28, "North America": 1.71, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 54.14}, {"year": 2015, "Africa": 0.0, "Asia": 0.0, "Europe": 0.0, "North America": 1.07, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 48.96}, {"year": 2016, "Africa": 0.0, "Asia": 0.06, "Europe": 0.11, "North America": 1.14, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 50.89}, {"year": 2017, "Africa": 0.0, "Asia": 0.25, "Europe": 0.43, "North America": 3.01, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 33.5}, {"year": 2018, "Africa": 0.0, "Asia": 0.24, "Europe": 0.31, "North America": 11.8, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 19.78}, {"year": 2019, "Africa": 0.0, "Asia": 0.1, "Europe": 0.04, "North America": 12.26, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 25.24}, {"year": 2020, "Africa": 0.0, "Asia": 0.83, "Europe": 0.28, "North America": 22.29, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 25.17}, {"year": 2021, "Africa": 0.0, "Asia": 0.84, "Europe": 0.09, "North America": 36.15, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 21.96}, {"year": 2022, "Africa": 0.0, "Asia": 1.31, "Europe": 0.97, "North America": 45.21, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 22.2}, {"year": 2023, "Africa": 0.0, "Asia": 0.02, "Europe": 0.6, "North America": 48.92, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 24.21}, {"year": 2024, "Africa": 0.0, "Asia": 0.0, "Europe": 0.16, "North America": 58.32, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 17.31}, {"year": 2025, "Africa": 0.0, "Asia": 0.0, "Europe": 0.01, "North America": 55.97, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 28.45}, {"year": 2026, "Africa": 0.0, "Asia": 0.0, "Europe": 0.04, "North America": 78.97, "South America": 0.0, "Oceania": 0.0, "Other/Unknown": 0.69}], "top_ics": ["IC2", "IC1", "IC10", "IC7", "IC6", "IC11", "IC3", "IC5"], "ic_trend": [{"year": 1950, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1951, "IC2": 0, "IC1": 0, "IC10": 3, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1952, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1959, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1962, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1966, "IC2": 0, "IC1": 0, "IC10": 1, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1970, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1977, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1979, "IC2": 0, "IC1": 1, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1980, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1981, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1982, "IC2": 4, "IC1": 1, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 1}, {"year": 1983, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1984, "IC2": 0, "IC1": 5, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1985, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 1, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1986, "IC2": 0, "IC1": 1, "IC10": 0, "IC7": 0, "IC6": 1, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1987, "IC2": 1, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1989, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 1, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1990, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1991, "IC2": 2, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 1, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1992, "IC2": 1, "IC1": 0, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1993, "IC2": 0, "IC1": 0, "IC10": 0, "IC7": 1, "IC6": 1, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1994, "IC2": 1, "IC1": 2, "IC10": 0, "IC7": 0, "IC6": 2, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 3}, {"year": 1995, "IC2": 1, "IC1": 2, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 0}, {"year": 1996, "IC2": 3, "IC1": 2, "IC10": 1, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 1}, {"year": 1997, "IC2": 1, "IC1": 5, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 3, "IC5": 0, "Other": 6}, {"year": 1998, "IC2": 5, "IC1": 7, "IC10": 0, "IC7": 1, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 1, "Other": 3}, {"year": 1999, "IC2": 9, "IC1": 2, "IC10": 0, "IC7": 0, "IC6": 2, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 1}, {"year": 2000, "IC2": 33, "IC1": 1, "IC10": 1, "IC7": 2, "IC6": 0, "IC11": 0, "IC3": 2, "IC5": 0, "Other": 2}, {"year": 2001, "IC2": 45, "IC1": 9, "IC10": 0, "IC7": 0, "IC6": 0, "IC11": 0, "IC3": 0, "IC5": 0, "Other": 5}, {"year": 2002, "IC2": 58, "IC1": 9, "IC10": 0, "IC7": 1, "IC6": 0, "IC11": 0, "IC3": 1, "IC5": 0, "Other": 1}, {"year": 2003, "IC2": 101, "IC1": 64, "IC10": 3, "IC7": 8, "IC6": 2, "IC11": 0, "IC3": 47, "IC5": 2, "Other": 22}, {"year": 2004, "IC2": 111, "IC1": 30, "IC10": 0, "IC7": 6, "IC6": 1, "IC11": 0, "IC3": 155, "IC5": 0, "Other": 6}, {"year": 2005, "IC2": 86, "IC1": 16, "IC10": 6, "IC7": 19, "IC6": 2, "IC11": 0, "IC3": 16, "IC5": 4, "Other": 8}, {"year": 2006, "IC2": 127, "IC1": 40, "IC10": 10, "IC7": 18, "IC6": 6, "IC11": 0, "IC3": 22, "IC5": 4, "Other": 6}, {"year": 2007, "IC2": 207, "IC1": 32, "IC10": 6, "IC7": 10, "IC6": 3, "IC11": 1, "IC3": 34, "IC5": 14, "Other": 7}, {"year": 2008, "IC2": 161, "IC1": 65, "IC10": 5, "IC7": 2, "IC6": 0, "IC11": 0, "IC3": 17, "IC5": 12, "Other": 9}, {"year": 2009, "IC2": 196, "IC1": 36, "IC10": 4, "IC7": 2, "IC6": 1, "IC11": 1, "IC3": 14, "IC5": 10, "Other": 7}, {"year": 2010, "IC2": 287, "IC1": 59, "IC10": 11, "IC7": 8, "IC6": 5, "IC11": 1, "IC3": 2, "IC5": 14, "Other": 31}, {"year": 2011, "IC2": 356, "IC1": 38, "IC10": 14, "IC7": 9, "IC6": 4, "IC11": 0, "IC3": 3, "IC5": 29, "Other": 53}, {"year": 2012, "IC2": 383, "IC1": 16, "IC10": 18, "IC7": 13, "IC6": 38, "IC11": 0, "IC3": 0, "IC5": 17, "Other": 29}, {"year": 2013, "IC2": 510, "IC1": 29, "IC10": 21, "IC7": 22, "IC6": 22, "IC11": 3, "IC3": 19, "IC5": 19, "Other": 44}, {"year": 2014, "IC2": 792, "IC1": 46, "IC10": 18, "IC7": 27, "IC6": 8, "IC11": 4, "IC3": 24, "IC5": 22, "Other": 44}, {"year": 2015, "IC2": 1007, "IC1": 62, "IC10": 13, "IC7": 75, "IC6": 18, "IC11": 8, "IC3": 43, "IC5": 22, "Other": 46}, {"year": 2016, "IC2": 1047, "IC1": 82, "IC10": 23, "IC7": 103, "IC6": 17, "IC11": 27, "IC3": 23, "IC5": 33, "Other": 54}, {"year": 2017, "IC2": 999, "IC1": 77, "IC10": 38, "IC7": 57, "IC6": 29, "IC11": 19, "IC3": 5, "IC5": 22, "Other": 29}, {"year": 2018, "IC2": 1749, "IC1": 111, "IC10": 43, "IC7": 28, "IC6": 36, "IC11": 17, "IC3": 6, "IC5": 12, "Other": 37}, {"year": 2019, "IC2": 2910, "IC1": 145, "IC10": 120, "IC7": 96, "IC6": 49, "IC11": 71, "IC3": 7, "IC5": 30, "Other": 92}, {"year": 2020, "IC2": 2009, "IC1": 147, "IC10": 47, "IC7": 40, "IC6": 102, "IC11": 36, "IC3": 14, "IC5": 35, "Other": 64}, {"year": 2021, "IC2": 3825, "IC1": 92, "IC10": 69, "IC7": 40, "IC6": 57, "IC11": 229, "IC3": 16, "IC5": 65, "Other": 52}, {"year": 2022, "IC2": 3119, "IC1": 96, "IC10": 87, "IC7": 43, "IC6": 127, "IC11": 38, "IC3": 3, "IC5": 25, "Other": 54}, {"year": 2023, "IC2": 3715, "IC1": 78, "IC10": 152, "IC7": 34, "IC6": 78, "IC11": 24, "IC3": 7, "IC5": 22, "Other": 109}, {"year": 2024, "IC2": 3994, "IC1": 45, "IC10": 156, "IC7": 23, "IC6": 48, "IC11": 50, "IC3": 4, "IC5": 25, "Other": 41}, {"year": 2025, "IC2": 4229, "IC1": 60, "IC10": 170, "IC7": 19, "IC6": 16, "IC11": 40, "IC3": 4, "IC5": 19, "Other": 35}, {"year": 2026, "IC2": 1060, "IC1": 2, "IC10": 59, "IC7": 5, "IC6": 1, "IC11": 2, "IC3": 0, "IC5": 3, "Other": 4}], "ic2_trend": [{"year": 1950, "ic2_pct": 0.0, "n": 3}, {"year": 1951, "ic2_pct": 0.0, "n": 3}, {"year": 1952, "ic2_pct": 0.0, "n": 3}, {"year": 1959, "ic2_pct": 0, "n": 0}, {"year": 1962, "ic2_pct": 0, "n": 0}, {"year": 1966, "ic2_pct": 0.0, "n": 1}, {"year": 1970, "ic2_pct": 0, "n": 0}, {"year": 1977, "ic2_pct": 0, "n": 0}, {"year": 1979, "ic2_pct": 0.0, "n": 1}, {"year": 1980, "ic2_pct": 0.0, "n": 1}, {"year": 1981, "ic2_pct": 66.7, "n": 6}, {"year": 1982, "ic2_pct": 66.7, "n": 6}, {"year": 1983, "ic2_pct": 36.4, "n": 11}, {"year": 1984, "ic2_pct": 0.0, "n": 6}, {"year": 1985, "ic2_pct": 0.0, "n": 8}, {"year": 1986, "ic2_pct": 25.0, "n": 4}, {"year": 1987, "ic2_pct": 33.3, "n": 3}, {"year": 1989, "ic2_pct": 0.0, "n": 1}, {"year": 1990, "ic2_pct": 50.0, "n": 4}, {"year": 1991, "ic2_pct": 75.0, "n": 4}, {"year": 1992, "ic2_pct": 50.0, "n": 6}, {"year": 1993, "ic2_pct": 18.2, "n": 11}, {"year": 1994, "ic2_pct": 15.4, "n": 13}, {"year": 1995, "ic2_pct": 27.8, "n": 18}, {"year": 1996, "ic2_pct": 20.0, "n": 25}, {"year": 1997, "ic2_pct": 23.1, "n": 39}, {"year": 1998, "ic2_pct": 32.6, "n": 46}, {"year": 1999, "ic2_pct": 65.3, "n": 72}, {"year": 2000, "ic2_pct": 76.3, "n": 114}, {"year": 2001, "ic2_pct": 80.0, "n": 170}, {"year": 2002, "ic2_pct": 54.0, "n": 378}, {"year": 2003, "ic2_pct": 43.0, "n": 628}, {"year": 2004, "ic2_pct": 41.7, "n": 715}, {"year": 2005, "ic2_pct": 46.4, "n": 699}, {"year": 2006, "ic2_pct": 59.7, "n": 704}, {"year": 2007, "ic2_pct": 60.5, "n": 818}, {"year": 2008, "ic2_pct": 65.9, "n": 856}, {"year": 2009, "ic2_pct": 67.1, "n": 960}, {"year": 2010, "ic2_pct": 70.2, "n": 1195}, {"year": 2011, "ic2_pct": 71.3, "n": 1438}, {"year": 2012, "ic2_pct": 73.1, "n": 1709}, {"year": 2013, "ic2_pct": 77.0, "n": 2188}, {"year": 2014, "ic2_pct": 77.8, "n": 2968}, {"year": 2015, "ic2_pct": 77.2, "n": 3688}, {"year": 2016, "ic2_pct": 76.7, "n": 3978}, {"year": 2017, "ic2_pct": 80.4, "n": 4723}, {"year": 2018, "ic2_pct": 82.8, "n": 6834}, {"year": 2019, "ic2_pct": 82.8, "n": 8053}, {"year": 2020, "ic2_pct": 83.6, "n": 10459}, {"year": 2021, "ic2_pct": 85.0, "n": 10531}, {"year": 2022, "ic2_pct": 87.0, "n": 12256}, {"year": 2023, "ic2_pct": 88.8, "n": 12197}, {"year": 2024, "ic2_pct": 90.5, "n": 13197}, {"year": 2025, "ic2_pct": 91.8, "n": 10114}, {"year": 2026, "ic2_pct": 92.3, "n": 5728}], "top_sts": ["ST2", "ST499", "ST1", "ST78", "ST406", "ST25", "ST164", "ST3"], "st_trend": [{"year": 1950, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1951, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1952, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1959, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1962, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1966, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1970, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1977, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1979, "ST2": 0, "ST499": 0, "ST1": 1, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1980, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1981, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1982, "ST2": 4, "ST499": 0, "ST1": 1, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1983, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1984, "ST2": 0, "ST499": 0, "ST1": 5, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1985, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 1, "ST164": 0, "ST3": 0}, {"year": 1986, "ST2": 0, "ST499": 0, "ST1": 1, "ST78": 1, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1987, "ST2": 1, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1989, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 1, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1990, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1991, "ST2": 2, "ST499": 0, "ST1": 0, "ST78": 1, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1992, "ST2": 1, "ST499": 0, "ST1": 0, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1993, "ST2": 0, "ST499": 0, "ST1": 0, "ST78": 1, "ST406": 0, "ST25": 1, "ST164": 0, "ST3": 0}, {"year": 1994, "ST2": 1, "ST499": 0, "ST1": 2, "ST78": 2, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1995, "ST2": 1, "ST499": 0, "ST1": 2, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1996, "ST2": 3, "ST499": 0, "ST1": 2, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 1997, "ST2": 0, "ST499": 0, "ST1": 3, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 3}, {"year": 1998, "ST2": 5, "ST499": 0, "ST1": 6, "ST78": 0, "ST406": 0, "ST25": 1, "ST164": 0, "ST3": 0}, {"year": 1999, "ST2": 7, "ST499": 0, "ST1": 2, "ST78": 2, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 2000, "ST2": 25, "ST499": 1, "ST1": 1, "ST78": 0, "ST406": 0, "ST25": 2, "ST164": 0, "ST3": 2}, {"year": 2001, "ST2": 44, "ST499": 1, "ST1": 8, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 0}, {"year": 2002, "ST2": 58, "ST499": 0, "ST1": 9, "ST78": 0, "ST406": 0, "ST25": 0, "ST164": 0, "ST3": 1}, {"year": 2003, "ST2": 101, "ST499": 0, "ST1": 22, "ST78": 2, "ST406": 0, "ST25": 8, "ST164": 0, "ST3": 47}, {"year": 2004, "ST2": 110, "ST499": 0, "ST1": 8, "ST78": 1, "ST406": 0, "ST25": 6, "ST164": 0, "ST3": 155}, {"year": 2005, "ST2": 85, "ST499": 0, "ST1": 13, "ST78": 2, "ST406": 2, "ST25": 19, "ST164": 0, "ST3": 16}, {"year": 2006, "ST2": 118, "ST499": 0, "ST1": 16, "ST78": 6, "ST406": 5, "ST25": 15, "ST164": 0, "ST3": 22}, {"year": 2007, "ST2": 202, "ST499": 0, "ST1": 24, "ST78": 3, "ST406": 2, "ST25": 10, "ST164": 1, "ST3": 33}, {"year": 2008, "ST2": 158, "ST499": 0, "ST1": 51, "ST78": 0, "ST406": 3, "ST25": 1, "ST164": 0, "ST3": 17}, {"year": 2009, "ST2": 192, "ST499": 3, "ST1": 30, "ST78": 1, "ST406": 2, "ST25": 2, "ST164": 0, "ST3": 14}, {"year": 2010, "ST2": 273, "ST499": 2, "ST1": 48, "ST78": 5, "ST406": 1, "ST25": 6, "ST164": 0, "ST3": 2}, {"year": 2011, "ST2": 313, "ST499": 1, "ST1": 25, "ST78": 4, "ST406": 1, "ST25": 7, "ST164": 0, "ST3": 3}, {"year": 2012, "ST2": 359, "ST499": 5, "ST1": 13, "ST78": 38, "ST406": 4, "ST25": 7, "ST164": 0, "ST3": 0}, {"year": 2013, "ST2": 493, "ST499": 0, "ST1": 20, "ST78": 22, "ST406": 2, "ST25": 17, "ST164": 0, "ST3": 19}, {"year": 2014, "ST2": 767, "ST499": 3, "ST1": 30, "ST78": 8, "ST406": 1, "ST25": 15, "ST164": 2, "ST3": 24}, {"year": 2015, "ST2": 971, "ST499": 2, "ST1": 46, "ST78": 17, "ST406": 2, "ST25": 44, "ST164": 7, "ST3": 43}, {"year": 2016, "ST2": 1011, "ST499": 0, "ST1": 69, "ST78": 17, "ST406": 0, "ST25": 88, "ST164": 27, "ST3": 23}, {"year": 2017, "ST2": 962, "ST499": 26, "ST1": 72, "ST78": 29, "ST406": 12, "ST25": 52, "ST164": 13, "ST3": 1}, {"year": 2018, "ST2": 1665, "ST499": 80, "ST1": 105, "ST78": 35, "ST406": 9, "ST25": 24, "ST164": 15, "ST3": 2}, {"year": 2019, "ST2": 2835, "ST499": 90, "ST1": 134, "ST78": 47, "ST406": 29, "ST25": 84, "ST164": 56, "ST3": 5}, {"year": 2020, "ST2": 1950, "ST499": 97, "ST1": 131, "ST78": 102, "ST406": 2, "ST25": 35, "ST164": 33, "ST3": 8}, {"year": 2021, "ST2": 3745, "ST499": 217, "ST1": 82, "ST78": 56, "ST406": 13, "ST25": 24, "ST164": 228, "ST3": 16}, {"year": 2022, "ST2": 3012, "ST499": 291, "ST1": 63, "ST78": 114, "ST406": 49, "ST25": 30, "ST164": 34, "ST3": 2}, {"year": 2023, "ST2": 3566, "ST499": 456, "ST1": 46, "ST78": 69, "ST406": 99, "ST25": 23, "ST164": 23, "ST3": 3}, {"year": 2024, "ST2": 3906, "ST499": 1166, "ST1": 36, "ST78": 48, "ST406": 130, "ST25": 12, "ST164": 48, "ST3": 2}, {"year": 2025, "ST2": 4101, "ST499": 1010, "ST1": 47, "ST78": 15, "ST406": 145, "ST25": 6, "ST164": 40, "ST3": 0}, {"year": 2026, "ST2": 1030, "ST499": 343, "ST1": 1, "ST78": 1, "ST406": 59, "ST25": 2, "ST164": 2, "ST3": 0}], "top_kls": ["KL2", "KL3", "KL18", "KL9", "KL22", "KL152", "KL7", "KL49"], "kl_trend": [{"year": 1950, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1951, "KL2": 0, "KL3": 2, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1952, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 1}, {"year": 1959, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1962, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1966, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1970, "KL2": 0, "KL3": 2, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1977, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1979, "KL2": 0, "KL3": 2, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1980, "KL2": 0, "KL3": 1, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1981, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1982, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 5, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1983, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1984, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1985, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 5, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1986, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1987, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 1, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1989, "KL2": 0, "KL3": 1, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1990, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 1}, {"year": 1991, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 0, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1992, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 4, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1993, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 3, "KL22": 1, "KL152": 0, "KL7": 0, "KL49": 1}, {"year": 1994, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 2, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 2}, {"year": 1995, "KL2": 0, "KL3": 0, "KL18": 0, "KL9": 2, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 1996, "KL2": 2, "KL3": 0, "KL18": 0, "KL9": 3, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 1}, {"year": 1997, "KL2": 1, "KL3": 1, "KL18": 0, "KL9": 1, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 5}, {"year": 1998, "KL2": 4, "KL3": 0, "KL18": 0, "KL9": 1, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 1}, {"year": 1999, "KL2": 7, "KL3": 0, "KL18": 0, "KL9": 2, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 0}, {"year": 2000, "KL2": 25, "KL3": 1, "KL18": 1, "KL9": 3, "KL22": 0, "KL152": 0, "KL7": 0, "KL49": 1}, {"year": 2001, "KL2": 51, "KL3": 1, "KL18": 1, "KL9": 3, "KL22": 1, "KL152": 0, "KL7": 1, "KL49": 6}, {"year": 2002, "KL2": 49, "KL3": 0, "KL18": 0, "KL9": 2, "KL22": 1, "KL152": 0, "KL7": 1, "KL49": 2}, {"year": 2003, "KL2": 54, "KL3": 0, "KL18": 4, "KL9": 11, "KL22": 5, "KL152": 0, "KL7": 5, "KL49": 11}, {"year": 2004, "KL2": 76, "KL3": 0, "KL18": 23, "KL9": 2, "KL22": 1, "KL152": 0, "KL7": 5, "KL49": 4}, {"year": 2005, "KL2": 53, "KL3": 3, "KL18": 3, "KL9": 2, "KL22": 1, "KL152": 1, "KL7": 3, "KL49": 1}, {"year": 2006, "KL2": 68, "KL3": 9, "KL18": 13, "KL9": 8, "KL22": 4, "KL152": 0, "KL7": 8, "KL49": 2}, {"year": 2007, "KL2": 131, "KL3": 5, "KL18": 19, "KL9": 26, "KL22": 14, "KL152": 0, "KL7": 6, "KL49": 6}, {"year": 2008, "KL2": 91, "KL3": 9, "KL18": 8, "KL9": 11, "KL22": 3, "KL152": 0, "KL7": 0, "KL49": 8}, {"year": 2009, "KL2": 91, "KL3": 17, "KL18": 5, "KL9": 46, "KL22": 5, "KL152": 4, "KL7": 2, "KL49": 6}, {"year": 2010, "KL2": 79, "KL3": 56, "KL18": 3, "KL9": 42, "KL22": 12, "KL152": 0, "KL7": 11, "KL49": 7}, {"year": 2011, "KL2": 131, "KL3": 29, "KL18": 2, "KL9": 56, "KL22": 17, "KL152": 0, "KL7": 15, "KL49": 44}, {"year": 2012, "KL2": 81, "KL3": 115, "KL18": 11, "KL9": 60, "KL22": 21, "KL152": 7, "KL7": 16, "KL49": 34}, {"year": 2013, "KL2": 88, "KL3": 151, "KL18": 4, "KL9": 82, "KL22": 39, "KL152": 8, "KL7": 16, "KL49": 28}, {"year": 2014, "KL2": 98, "KL3": 310, "KL18": 11, "KL9": 64, "KL22": 78, "KL152": 7, "KL7": 19, "KL49": 36}, {"year": 2015, "KL2": 126, "KL3": 210, "KL18": 6, "KL9": 175, "KL22": 100, "KL152": 24, "KL7": 35, "KL49": 32}, {"year": 2016, "KL2": 184, "KL3": 271, "KL18": 22, "KL9": 142, "KL22": 54, "KL152": 15, "KL7": 25, "KL49": 54}, {"year": 2017, "KL2": 151, "KL3": 316, "KL18": 28, "KL9": 90, "KL22": 61, "KL152": 12, "KL7": 23, "KL49": 40}, {"year": 2018, "KL2": 327, "KL3": 291, "KL18": 82, "KL9": 163, "KL22": 113, "KL152": 37, "KL7": 100, "KL49": 58}, {"year": 2019, "KL2": 550, "KL3": 312, "KL18": 90, "KL9": 321, "KL22": 86, "KL152": 57, "KL7": 323, "KL49": 119}, {"year": 2020, "KL2": 636, "KL3": 481, "KL18": 92, "KL9": 121, "KL22": 89, "KL152": 69, "KL7": 161, "KL49": 83}, {"year": 2021, "KL2": 728, "KL3": 714, "KL18": 195, "KL9": 228, "KL22": 130, "KL152": 170, "KL7": 362, "KL49": 84}, {"year": 2022, "KL2": 912, "KL3": 662, "KL18": 254, "KL9": 248, "KL22": 175, "KL152": 287, "KL7": 145, "KL49": 75}, {"year": 2023, "KL2": 1325, "KL3": 1021, "KL18": 505, "KL9": 336, "KL22": 213, "KL152": 393, "KL7": 104, "KL49": 168}, {"year": 2024, "KL2": 1612, "KL3": 1178, "KL18": 1207, "KL9": 331, "KL22": 290, "KL152": 324, "KL7": 53, "KL49": 62}, {"year": 2025, "KL2": 1531, "KL3": 1186, "KL18": 764, "KL9": 278, "KL22": 294, "KL152": 240, "KL7": 106, "KL49": 114}, {"year": 2026, "KL2": 631, "KL3": 403, "KL18": 556, "KL9": 16, "KL22": 163, "KL152": 128, "KL7": 1, "KL49": 10}], "carba_fams": ["OXA-23-like", "OXA-24/40-like", "NDM", "OXA-58-like", "KPC", "IMP", "VIM"], "carba_trend": [{"year": 1950, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1951, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1952, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 100.0}, {"year": 1959, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1962, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1966, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 50.0}, {"year": 1970, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1977, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1979, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1980, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1981, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1982, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 12.5}, {"year": 1983, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1984, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 16.67}, {"year": 1985, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1986, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1987, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1989, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1990, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1991, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1992, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1993, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1994, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 7.14}, {"year": 1995, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 14.29}, {"year": 1996, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 1997, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 7.14}, {"year": 1998, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 4.17, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 20.83}, {"year": 1999, "OXA-23-like": 0.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 0.0}, {"year": 2000, "OXA-23-like": 4.35, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 15.22}, {"year": 2001, "OXA-23-like": 1.03, "OXA-24/40-like": 1.03, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 1.03, "VIM": 0.0, "_any": 8.25}, {"year": 2002, "OXA-23-like": 5.0, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 11.25}, {"year": 2003, "OXA-23-like": 4.64, "OXA-24/40-like": 0.33, "NDM": 0.0, "OXA-58-like": 3.97, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 59.6}, {"year": 2004, "OXA-23-like": 0.74, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 13.15, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 71.71}, {"year": 2005, "OXA-23-like": 2.63, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 7.02, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 53.07}, {"year": 2006, "OXA-23-like": 5.3, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.66, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 36.75}, {"year": 2007, "OXA-23-like": 4.56, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 1.14, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 29.06}, {"year": 2008, "OXA-23-like": 7.4, "OXA-24/40-like": 0.32, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 23.47}, {"year": 2009, "OXA-23-like": 5.85, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 12.31}, {"year": 2010, "OXA-23-like": 12.2, "OXA-24/40-like": 0.2, "NDM": 0.0, "OXA-58-like": 0.39, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 18.31}, {"year": 2011, "OXA-23-like": 22.07, "OXA-24/40-like": 0.0, "NDM": 0.0, "OXA-58-like": 0.51, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 31.92}, {"year": 2012, "OXA-23-like": 21.42, "OXA-24/40-like": 0.0, "NDM": 0.48, "OXA-58-like": 0.32, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 33.01}, {"year": 2013, "OXA-23-like": 28.68, "OXA-24/40-like": 0.0, "NDM": 3.16, "OXA-58-like": 0.11, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 45.91}, {"year": 2014, "OXA-23-like": 33.39, "OXA-24/40-like": 0.94, "NDM": 1.88, "OXA-58-like": 0.94, "KPC": 0.09, "IMP": 0.0, "VIM": 0.0, "_any": 43.47}, {"year": 2015, "OXA-23-like": 43.32, "OXA-24/40-like": 0.2, "NDM": 0.94, "OXA-58-like": 1.01, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 50.03}, {"year": 2016, "OXA-23-like": 36.15, "OXA-24/40-like": 0.06, "NDM": 0.91, "OXA-58-like": 1.31, "KPC": 0.06, "IMP": 0.06, "VIM": 0.0, "_any": 44.43}, {"year": 2017, "OXA-23-like": 32.94, "OXA-24/40-like": 0.31, "NDM": 1.23, "OXA-58-like": 1.04, "KPC": 0.06, "IMP": 0.0, "VIM": 0.0, "_any": 43.37}, {"year": 2018, "OXA-23-like": 45.3, "OXA-24/40-like": 0.75, "NDM": 3.42, "OXA-58-like": 1.1, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 58.67}, {"year": 2019, "OXA-23-like": 41.96, "OXA-24/40-like": 1.88, "NDM": 4.07, "OXA-58-like": 0.57, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 53.34}, {"year": 2020, "OXA-23-like": 41.22, "OXA-24/40-like": 3.68, "NDM": 4.08, "OXA-58-like": 0.83, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 59.8}, {"year": 2021, "OXA-23-like": 53.27, "OXA-24/40-like": 5.19, "NDM": 9.39, "OXA-58-like": 0.43, "KPC": 0.04, "IMP": 0.0, "VIM": 0.0, "_any": 77.9}, {"year": 2022, "OXA-23-like": 41.14, "OXA-24/40-like": 7.64, "NDM": 4.58, "OXA-58-like": 0.21, "KPC": 0.04, "IMP": 0.0, "VIM": 0.06, "_any": 64.96}, {"year": 2023, "OXA-23-like": 37.66, "OXA-24/40-like": 9.31, "NDM": 4.48, "OXA-58-like": 0.08, "KPC": 0.0, "IMP": 0.06, "VIM": 0.03, "_any": 63.76}, {"year": 2024, "OXA-23-like": 41.93, "OXA-24/40-like": 16.04, "NDM": 3.3, "OXA-58-like": 0.07, "KPC": 0.07, "IMP": 0.01, "VIM": 0.01, "_any": 68.89}, {"year": 2025, "OXA-23-like": 42.22, "OXA-24/40-like": 12.13, "NDM": 2.61, "OXA-58-like": 0.11, "KPC": 0.04, "IMP": 0.0, "VIM": 0.0, "_any": 63.53}, {"year": 2026, "OXA-23-like": 11.5, "OXA-24/40-like": 3.59, "NDM": 0.69, "OXA-58-like": 0.0, "KPC": 0.0, "IMP": 0.0, "VIM": 0.0, "_any": 17.6}], "top_sources": ["respiratory", "skin/wound", "Unknown", "clinical (unspecified)", "blood", "urinary", "gastrointestinal", "culture/lab"], "source_trend": [{"year": 1950, "respiratory": 0, "skin/wound": 0, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1951, "respiratory": 0, "skin/wound": 0, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 1, "Other": 1}, {"year": 1952, "respiratory": 0, "skin/wound": 0, "Unknown": 0, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 1}, {"year": 1959, "respiratory": 0, "skin/wound": 0, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1962, "respiratory": 0, "skin/wound": 0, "Unknown": 0, "clinical (unspecified)": 0, "blood": 0, "urinary": 1, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1966, "respiratory": 0, "skin/wound": 1, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1970, "respiratory": 0, "skin/wound": 0, "Unknown": 2, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1977, "respiratory": 0, "skin/wound": 0, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 1}, {"year": 1979, "respiratory": 0, "skin/wound": 0, "Unknown": 0, "clinical (unspecified)": 1, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 2}, {"year": 1980, "respiratory": 0, "skin/wound": 0, "Unknown": 3, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 1}, {"year": 1981, "respiratory": 0, "skin/wound": 0, "Unknown": 0, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 3}, {"year": 1982, "respiratory": 0, "skin/wound": 0, "Unknown": 5, "clinical (unspecified)": 0, "blood": 0, "urinary": 3, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1983, "respiratory": 0, "skin/wound": 0, "Unknown": 2, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1984, "respiratory": 0, "skin/wound": 0, "Unknown": 4, "clinical (unspecified)": 0, "blood": 0, "urinary": 2, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1985, "respiratory": 0, "skin/wound": 0, "Unknown": 5, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 1}, {"year": 1986, "respiratory": 1, "skin/wound": 0, "Unknown": 2, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1987, "respiratory": 1, "skin/wound": 0, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1989, "respiratory": 0, "skin/wound": 0, "Unknown": 2, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1990, "respiratory": 0, "skin/wound": 0, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1991, "respiratory": 0, "skin/wound": 0, "Unknown": 1, "clinical (unspecified)": 0, "blood": 0, "urinary": 2, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 1992, "respiratory": 3, "skin/wound": 0, "Unknown": 4, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 1}, {"year": 1993, "respiratory": 1, "skin/wound": 1, "Unknown": 8, "clinical (unspecified)": 2, "blood": 0, "urinary": 1, "gastrointestinal": 0, "culture/lab": 0, "Other": 3}, {"year": 1994, "respiratory": 4, "skin/wound": 0, "Unknown": 7, "clinical (unspecified)": 0, "blood": 0, "urinary": 2, "gastrointestinal": 0, "culture/lab": 1, "Other": 0}, {"year": 1995, "respiratory": 0, "skin/wound": 0, "Unknown": 4, "clinical (unspecified)": 0, "blood": 2, "urinary": 0, "gastrointestinal": 0, "culture/lab": 1, "Other": 0}, {"year": 1996, "respiratory": 1, "skin/wound": 0, "Unknown": 7, "clinical (unspecified)": 5, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 2}, {"year": 1997, "respiratory": 1, "skin/wound": 0, "Unknown": 19, "clinical (unspecified)": 0, "blood": 5, "urinary": 0, "gastrointestinal": 0, "culture/lab": 1, "Other": 2}, {"year": 1998, "respiratory": 0, "skin/wound": 2, "Unknown": 19, "clinical (unspecified)": 0, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 2, "Other": 1}, {"year": 1999, "respiratory": 3, "skin/wound": 1, "Unknown": 13, "clinical (unspecified)": 1, "blood": 0, "urinary": 0, "gastrointestinal": 0, "culture/lab": 0, "Other": 0}, {"year": 2000, "respiratory": 7, "skin/wound": 1, "Unknown": 29, "clinical (unspecified)": 0, "blood": 0, "urinary": 2, "gastrointestinal": 1, "culture/lab": 4, "Other": 2}, {"year": 2001, "respiratory": 3, "skin/wound": 1, "Unknown": 70, "clinical (unspecified)": 0, "blood": 1, "urinary": 1, "gastrointestinal": 0, "culture/lab": 5, "Other": 16}, {"year": 2002, "respiratory": 4, "skin/wound": 2, "Unknown": 57, "clinical (unspecified)": 2, "blood": 4, "urinary": 0, "gastrointestinal": 1, "culture/lab": 3, "Other": 7}, {"year": 2003, "respiratory": 33, "skin/wound": 56, "Unknown": 63, "clinical (unspecified)": 70, "blood": 17, "urinary": 2, "gastrointestinal": 0, "culture/lab": 4, "Other": 57}, {"year": 2004, "respiratory": 45, "skin/wound": 135, "Unknown": 58, "clinical (unspecified)": 1, "blood": 38, "urinary": 10, "gastrointestinal": 0, "culture/lab": 3, "Other": 113}, {"year": 2005, "respiratory": 20, "skin/wound": 61, "Unknown": 48, "clinical (unspecified)": 6, "blood": 40, "urinary": 7, "gastrointestinal": 0, "culture/lab": 5, "Other": 41}, {"year": 2006, "respiratory": 27, "skin/wound": 57, "Unknown": 104, "clinical (unspecified)": 2, "blood": 38, "urinary": 7, "gastrointestinal": 0, "culture/lab": 0, "Other": 67}, {"year": 2007, "respiratory": 57, "skin/wound": 68, "Unknown": 74, "clinical (unspecified)": 6, "blood": 46, "urinary": 15, "gastrointestinal": 0, "culture/lab": 6, "Other": 79}, {"year": 2008, "respiratory": 53, "skin/wound": 71, "Unknown": 45, "clinical (unspecified)": 0, "blood": 44, "urinary": 4, "gastrointestinal": 0, "culture/lab": 9, "Other": 85}, {"year": 2009, "respiratory": 57, "skin/wound": 33, "Unknown": 56, "clinical (unspecified)": 3, "blood": 69, "urinary": 23, "gastrointestinal": 0, "culture/lab": 6, "Other": 78}, {"year": 2010, "respiratory": 133, "skin/wound": 37, "Unknown": 181, "clinical (unspecified)": 6, "blood": 47, "urinary": 12, "gastrointestinal": 5, "culture/lab": 15, "Other": 72}, {"year": 2011, "respiratory": 199, "skin/wound": 26, "Unknown": 124, "clinical (unspecified)": 73, "blood": 76, "urinary": 11, "gastrointestinal": 4, "culture/lab": 10, "Other": 66}, {"year": 2012, "respiratory": 183, "skin/wound": 51, "Unknown": 113, "clinical (unspecified)": 68, "blood": 99, "urinary": 25, "gastrointestinal": 7, "culture/lab": 10, "Other": 65}, {"year": 2013, "respiratory": 230, "skin/wound": 51, "Unknown": 212, "clinical (unspecified)": 116, "blood": 117, "urinary": 41, "gastrointestinal": 29, "culture/lab": 24, "Other": 97}, {"year": 2014, "respiratory": 289, "skin/wound": 41, "Unknown": 289, "clinical (unspecified)": 194, "blood": 162, "urinary": 19, "gastrointestinal": 18, "culture/lab": 28, "Other": 131}, {"year": 2015, "respiratory": 326, "skin/wound": 85, "Unknown": 206, "clinical (unspecified)": 195, "blood": 159, "urinary": 74, "gastrointestinal": 238, "culture/lab": 70, "Other": 136}, {"year": 2016, "respiratory": 374, "skin/wound": 82, "Unknown": 443, "clinical (unspecified)": 281, "blood": 230, "urinary": 91, "gastrointestinal": 14, "culture/lab": 57, "Other": 179}, {"year": 2017, "respiratory": 461, "skin/wound": 102, "Unknown": 255, "clinical (unspecified)": 173, "blood": 146, "urinary": 117, "gastrointestinal": 42, "culture/lab": 114, "Other": 220}, {"year": 2018, "respiratory": 563, "skin/wound": 226, "Unknown": 372, "clinical (unspecified)": 466, "blood": 410, "urinary": 114, "gastrointestinal": 32, "culture/lab": 84, "Other": 276}, {"year": 2019, "respiratory": 1798, "skin/wound": 274, "Unknown": 298, "clinical (unspecified)": 318, "blood": 608, "urinary": 208, "gastrointestinal": 109, "culture/lab": 146, "Other": 1177}, {"year": 2020, "respiratory": 872, "skin/wound": 354, "Unknown": 389, "clinical (unspecified)": 390, "blood": 399, "urinary": 198, "gastrointestinal": 63, "culture/lab": 52, "Other": 517}, {"year": 2021, "respiratory": 1226, "skin/wound": 799, "Unknown": 659, "clinical (unspecified)": 314, "blood": 378, "urinary": 322, "gastrointestinal": 187, "culture/lab": 373, "Other": 1325}, {"year": 2022, "respiratory": 1062, "skin/wound": 760, "Unknown": 714, "clinical (unspecified)": 186, "blood": 353, "urinary": 267, "gastrointestinal": 396, "culture/lab": 297, "Other": 1145}, {"year": 2023, "respiratory": 1142, "skin/wound": 1037, "Unknown": 1074, "clinical (unspecified)": 320, "blood": 572, "urinary": 429, "gastrointestinal": 380, "culture/lab": 130, "Other": 1095}, {"year": 2024, "respiratory": 1579, "skin/wound": 1309, "Unknown": 715, "clinical (unspecified)": 895, "blood": 341, "urinary": 606, "gastrointestinal": 269, "culture/lab": 108, "Other": 1268}, {"year": 2025, "respiratory": 1490, "skin/wound": 1270, "Unknown": 485, "clinical (unspecified)": 1871, "blood": 247, "urinary": 590, "gastrointestinal": 197, "culture/lab": 170, "Other": 1075}, {"year": 2026, "respiratory": 583, "skin/wound": 712, "Unknown": 136, "clinical (unspecified)": 137, "blood": 112, "urinary": 337, "gastrointestinal": 85, "culture/lab": 64, "Other": 425}]};
+
+const PALETTE = ['#3b82f6','#10b981','#f59e0b','#dc2626','#8b5cf6','#14b8a6',
+                 '#ec4899','#6366f1','#f97316','#06b6d4','#84cc16','#a855f7'];
+const CONT_COLORS = {
+    'Africa':'#f59e0b','Asia':'#dc2626','Europe':'#3b82f6',
+    'North America':'#10b981','South America':'#8b5cf6',
+    'Oceania':'#14b8a6','Other/Unknown':'#94a3b8'
+};
+const CARBA_COLORS = {
+    'OXA-23-like':'#dc2626','OXA-24/40-like':'#f59e0b','OXA-58-like':'#8b5cf6',
+    'OXA-143-like':'#ec4899','NDM':'#3b82f6','IMP':'#10b981',
+    'VIM':'#06b6d4','KPC':'#f97316'
+};
+
+Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+Chart.defaults.color = '#475569';
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.legend.labels.padding = 10;
+
+let yearMin = DATA.year_min;
+let yearMax = DATA.year_max;
+const charts = {};
+
+function inRange(y) { return y >= yearMin && y <= yearMax; }
+function filterSeries(s) { return s.filter(r => inRange(r.year)); }
+function shortLabel(s, n) { n = n || 22; s = String(s); return s.length <= n ? s : s.slice(0, n - 1) + '…'; }
+
+function renderStats() {
+    const row = document.getElementById('stat-row');
+    const withYear = DATA.total_with_year.toLocaleString();
+    const pct = (DATA.total_with_year / DATA.total_all * 100).toFixed(0);
+    const lastIc2 = DATA.ic2_trend.length ? DATA.ic2_trend[DATA.ic2_trend.length - 1].ic2_pct : 0;
+    const cards = [
+        { v: withYear, l: 'Genomes with year' },
+        { v: pct + '%', l: 'Coverage' },
+        { v: DATA.year_min + '–' + DATA.year_max, l: 'Year range' },
+        { v: DATA.top_ics.length.toString(), l: 'ICs tracked' },
+        { v: DATA.top_sts.length.toString(), l: 'Top STs tracked' },
+        { v: DATA.carba_fams.length.toString(), l: 'Carbapenemase families' },
+    ];
+    row.innerHTML = cards.map(c =>
+        '<div class="stat-card"><div class="value">' + c.v + '</div><div class="label">' + c.l + '</div></div>'
+    ).join('');
+}
+
+function renderGenomesPerYear() {
+    const rows = filterSeries(DATA.genomes_per_year);
+    charts.gpy?.destroy();
+    charts.gpy = new Chart(document.getElementById('chartGpy'), {
+        type: 'bar',
+        data: {
+            labels: rows.map(r => r.year),
+            datasets: [{
+                label: 'Genomes',
+                data: rows.map(r => r.n),
+                backgroundColor: 'rgba(13,148,136,0.55)',
+                hoverBackgroundColor: '#0d9488',
+                borderWidth: 0,
+            }],
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            },
+        },
+    });
+}
+
+function renderContinentShare() {
+    const rows = filterSeries(DATA.cont_share);
+    const labels = rows.map(r => r.year);
+    const datasets = DATA.continents.map(c => ({
+        label: c,
+        data: rows.map(r => r[c] || 0),
+        backgroundColor: CONT_COLORS[c] || '#94a3b8',
+        stack: 'cont', fill: true, borderWidth: 1, borderColor: '#fff',
+    }));
+    charts.cont?.destroy();
+    charts.cont = new Chart(document.getElementById('chartContinentShare'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%' } },
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, max: 100,
+                      ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
+            },
+            elements: { point: { radius: 0, hoverRadius: 5 } },
+        },
+    });
+}
+
+function renderIc() {
+    const rows = filterSeries(DATA.ic_trend);
+    const labels = rows.map(r => r.year);
+    const datasets = DATA.top_ics.map((ic, i) => ({
+        label: ic,
+        data: rows.map(r => r[ic] || 0),
+        backgroundColor: PALETTE[i % PALETTE.length],
+        stack: 'ic', fill: true, borderWidth: 1, borderColor: '#fff',
+    }));
+    datasets.push({
+        label: 'Other / untyped',
+        data: rows.map(r => r.Other || 0),
+        backgroundColor: '#cbd5e1',
+        stack: 'ic', fill: true, borderWidth: 1, borderColor: '#fff',
+    });
+    charts.ic?.destroy();
+    charts.ic = new Chart(document.getElementById('chartIc'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' } },
+            },
+            elements: { point: { radius: 0, hoverRadius: 5 } },
+        },
+    });
+}
+
+function renderIc2() {
+    const rows = filterSeries(DATA.ic2_trend);
+    charts.ic2?.destroy();
+    charts.ic2 = new Chart(document.getElementById('chartIc2'), {
+        type: 'line',
+        data: {
+            labels: rows.map(r => r.year),
+            datasets: [{
+                label: 'IC2 % (3-year avg)',
+                data: rows.map(r => r.ic2_pct),
+                borderColor: '#dc2626',
+                backgroundColor: 'rgba(220,38,38,0.15)',
+                borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6,
+                tension: 0.3, fill: true,
+            }],
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, max: 100,
+                      ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } },
+            },
+        },
+    });
+}
+
+function renderSt() {
+    const rows = filterSeries(DATA.st_trend);
+    const labels = rows.map(r => r.year);
+    const datasets = DATA.top_sts.map((st, i) => ({
+        label: st,
+        data: rows.map(r => r[st] || 0),
+        borderColor: PALETTE[i % PALETTE.length],
+        backgroundColor: 'transparent',
+        borderWidth: 2, tension: 0.3, pointRadius: 2, pointHoverRadius: 5,
+    }));
+    charts.st?.destroy();
+    charts.st = new Chart(document.getElementById('chartSt'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            },
+        },
+    });
+}
+
+function renderKl() {
+    const rows = filterSeries(DATA.kl_trend);
+    const labels = rows.map(r => r.year);
+    const datasets = DATA.top_kls.map((kl, i) => ({
+        label: shortLabel(kl, 18),
+        data: rows.map(r => r[kl] || 0),
+        borderColor: PALETTE[i % PALETTE.length],
+        backgroundColor: 'transparent',
+        borderWidth: 2, tension: 0.3, pointRadius: 2, pointHoverRadius: 5,
+    }));
+    charts.kl?.destroy();
+    charts.kl = new Chart(document.getElementById('chartKl'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            },
+        },
+    });
+}
+
+function renderCarba() {
+    const rows = filterSeries(DATA.carba_trend);
+    const labels = rows.map(r => r.year);
+    const datasets = DATA.carba_fams.map((fam, i) => ({
+        label: fam,
+        data: rows.map(r => r[fam] || 0),
+        borderColor: CARBA_COLORS[fam] || PALETTE[i % PALETTE.length],
+        backgroundColor: 'transparent',
+        borderWidth: 2, tension: 0.3, pointRadius: 2, pointHoverRadius: 5,
+    }));
+    charts.carba?.destroy();
+    charts.carba = new Chart(document.getElementById('chartCarba'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '% of genomes' } },
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
+            },
+        },
+    });
+}
+
+function renderSource() {
+    const rows = filterSeries(DATA.source_trend);
+    const labels = rows.map(r => r.year);
+    const datasets = DATA.top_sources.map((s, i) => ({
+        label: shortLabel(s, 18),
+        data: rows.map(r => r[s] || 0),
+        backgroundColor: PALETTE[i % PALETTE.length],
+        stack: 'src', fill: true, borderWidth: 1, borderColor: '#fff',
+    }));
+    datasets.push({
+        label: 'Other',
+        data: rows.map(r => r.Other || 0),
+        backgroundColor: '#cbd5e1',
+        stack: 'src', fill: true, borderWidth: 1, borderColor: '#fff',
+    });
+    charts.src?.destroy();
+    charts.src = new Chart(document.getElementById('chartSource'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' } },
+            },
+            elements: { point: { radius: 0, hoverRadius: 5 } },
+        },
+    });
+}
+
+function renderAll() {
+    renderGenomesPerYear();
+    renderContinentShare();
+    renderIc();
+    renderIc2();
+    renderSt();
+    renderKl();
+    renderCarba();
+    renderSource();
+}
+
+// ---------- year controls ----------
+const yMinEl = document.getElementById('year-min');
+const yMaxEl = document.getElementById('year-max');
+const yLabel = document.getElementById('year-label');
+
+function updateLabel() { yLabel.textContent = yearMin + ' – ' + yearMax; }
+
+function onSlider() {
+    let a = parseInt(yMinEl.value);
+    let b = parseInt(yMaxEl.value);
+    if (a > b) { const t = a; a = b; b = t; }
+    yearMin = a; yearMax = b;
+    updateLabel();
+    renderAll();
+    pushUrl();
+}
+
+yMinEl.addEventListener('input', onSlider);
+yMaxEl.addEventListener('input', onSlider);
+
+// ---------- URL sync ----------
+function pushUrl() {
+    const p = new URLSearchParams();
+    if (yearMin !== DATA.year_min) p.set('from', yearMin);
+    if (yearMax !== DATA.year_max) p.set('to', yearMax);
+    const qs = p.toString();
+    history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+}
+
+function readUrl() {
+    const p = new URLSearchParams(location.search);
+    const f = parseInt(p.get('from') || '');
+    const t = parseInt(p.get('to') || '');
+    if (!isNaN(f)) yMinEl.value = f;
+    if (!isNaN(t)) yMaxEl.value = t;
+    if (!isNaN(f) && !isNaN(t) && f <= t) {
+        yearMin = f; yearMax = t;
+    }
+}
+
+document.getElementById('reset-filters').addEventListener('click', () => {
+    yMinEl.value = DATA.year_min;
+    yMaxEl.value = DATA.year_max;
+    yearMin = DATA.year_min;
+    yearMax = DATA.year_max;
+    updateLabel();
+    renderAll();
+    pushUrl();
+});
+
+// ---------- init ----------
+renderStats();
+readUrl();
+updateLabel();
+renderAll();
+
+</script>
+</body>
+</html>

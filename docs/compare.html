@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare — ABYSS</title>
+<style>
+
+:root { --gold:#d4af37; --navy:#0a1628; --accent:#0d9488;
+        --bg:#f8fafc; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+       background:var(--bg); color:var(--text); line-height:1.5; }
+
+.argus-nav { background:var(--navy); color:white; padding:20px 32px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.15); position:sticky; top:0; z-index:100;
+    border-bottom:2px solid #0d948844; }
+.argus-nav .brand { display:flex; align-items:center; gap:20px; text-decoration:none; flex-shrink:0; }
+.argus-nav .brand-emoji { font-size:5.6em; line-height:1;
+    filter:drop-shadow(0 0 14px #0d9488aa); flex-shrink:0; }
+.argus-nav .brand-text { display:flex; flex-direction:column; gap:3px; }
+.argus-nav .brand-name { font-weight:900; font-size:3.45em; letter-spacing:2px;
+    color:var(--gold); line-height:1; }
+.argus-nav .brand-tagline { font-size:1em; font-weight:400; color:#94a3b8;
+    line-height:1.15; max-width:520px; }
+.argus-nav .links { display:flex; gap:3px; align-items:center; flex-wrap:wrap; }
+.argus-nav .links a { color:#cbd5e1; text-decoration:none;
+    padding:7px 12px; border-radius:6px; font-size:0.84em; font-weight:500;
+    transition:all 0.15s; white-space:nowrap; }
+.argus-nav .links a:hover { background:rgba(255,255,255,0.08); color:white; }
+.argus-nav .links a.active { background:var(--accent); color:white; font-weight:700;
+    box-shadow:0 3px 10px #0d948866; }
+
+.page-header {
+    background:
+        radial-gradient(circle at 20% 30%, #0d948826 0%, transparent 55%),
+        radial-gradient(circle at 80% 70%, #06b6d41a 0%, transparent 45%),
+        linear-gradient(135deg, #0a1628 0%, #042f2e 55%, #134e4a 100%);
+    color:white; padding:44px 32px 36px;
+    position:relative; overflow:hidden; }
+.page-header::before { content:''; position:absolute; inset:0;
+    background-image:radial-gradient(circle,rgba(255,255,255,0.08) 1px,transparent 1px);
+    background-size:36px 36px; opacity:0.6; pointer-events:none; }
+.page-header h1 { font-size:2.6em; margin-bottom:6px; font-weight:900;
+    letter-spacing:-0.5px; line-height:1.1; position:relative; z-index:1; }
+.page-header .subtitle { color:#cbd5e1; font-size:1.05em; margin-bottom:26px;
+    max-width:900px; position:relative; z-index:1; }
+.stat-row { display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; max-width:1500px; position:relative; z-index:1; }
+.stat-card { background:rgba(255,255,255,0.055);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px; padding:14px 16px;
+    backdrop-filter:blur(8px); }
+.stat-card .value { font-size:1.65em; font-weight:900; color:white;
+    line-height:1.1; letter-spacing:-0.5px; }
+.stat-card .label { font-size:0.74em; color:#cbd5e1;
+    text-transform:uppercase; letter-spacing:0.6px;
+    margin-top:4px; font-weight:600; }
+
+main { max-width:1500px; margin:0 auto; padding:28px 32px 60px; }
+
+.controls { background:var(--card); border-radius:12px; padding:16px 20px;
+    border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom:24px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.picker { display:flex; flex-direction:column; gap:4px;
+    font-size:0.78em; color:var(--muted); font-weight:600;
+    text-transform:uppercase; letter-spacing:0.3px; }
+.picker select { padding:9px 12px; border:2px solid var(--border); border-radius:8px;
+    background:white; font-size:0.9em; font-family:inherit; color:var(--text);
+    min-width:200px; cursor:pointer; outline:none; }
+.picker select:focus { border-color:var(--accent); }
+.swap-btn { padding:9px 16px; border:2px solid var(--border); border-radius:8px;
+    background:white; font-weight:700; cursor:pointer; font-family:inherit;
+    color:var(--muted); transition:all 0.15s; }
+.swap-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+.compare-card { background:var(--card); border-radius:14px; border:1px solid var(--border);
+    box-shadow:0 2px 8px rgba(0,0,0,0.04); padding:22px 24px; }
+.compare-card h3 { font-size:1.2em; color:var(--navy); margin-bottom:6px; font-weight:800; }
+.compare-card .n-samples { font-size:0.85em; color:var(--muted); font-weight:600; margin-bottom:18px; }
+
+.metric-row { display:flex; justify-content:space-between; align-items:center;
+    padding:9px 0; border-bottom:1px solid #f1f5f9; font-size:0.92em; }
+.metric-row:last-child { border-bottom:none; }
+.metric-row .metric-label { color:var(--muted); font-weight:600; }
+.metric-row .metric-value { font-weight:700; color:var(--text);
+    font-family:'SF Mono',Monaco,monospace; }
+.metric-row .metric-value.highlight { color:var(--accent); }
+
+.bars-wrap { margin-top:16px; }
+.bars-wrap h4 { font-size:0.88em; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px; }
+.bar-row { display:flex; align-items:center; gap:10px; margin-bottom:6px; font-size:0.85em; }
+.bar-row .bar-label { min-width:90px; color:var(--text);
+    font-family:'SF Mono',Monaco,monospace; font-weight:600; }
+.bar-row .bar-track { flex:1; height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden; }
+.bar-row .bar-fill { height:100%; background:var(--accent); border-radius:4px; }
+.bar-row .bar-pct { min-width:55px; text-align:right; font-weight:700;
+    font-family:'SF Mono',Monaco,monospace; color:var(--text); font-size:0.82em; }
+
+.empty-state { text-align:center; padding:60px 20px; color:var(--muted); }
+.empty-state .icon { font-size:3em; opacity:0.4; margin-bottom:12px; }
+
+.note-block { background:linear-gradient(135deg,#f0fdfa 0%,#ccfbf1 100%);
+    border-left:6px solid var(--accent); border-radius:12px; padding:18px 22px;
+    margin:24px 0; color:#134e4a; font-size:0.92em; line-height:1.6; }
+.note-block strong { color:#115e59; }
+
+.argus-footer { background:var(--navy); color:#94a3b8; padding:40px 32px;
+    text-align:center; font-size:0.88em; border-top:2px solid #0d948833; }
+.argus-footer .footer-line { margin:8px 0; }
+.argus-footer a { color:var(--gold); text-decoration:none; font-weight:600; }
+.argus-footer a:hover { text-decoration:underline; }
+.argus-footer .full-name { color:#cbd5e1; font-size:1em;
+    letter-spacing:0.2px; margin-bottom:14px; }
+.argus-footer .full-name strong { color:var(--gold); }
+
+@media (max-width:900px) {
+    .argus-nav { flex-direction:column; align-items:flex-start; gap:12px; }
+    .argus-nav .brand-tagline { max-width:100%; }
+    .argus-nav .brand-emoji { font-size:3.6em; }
+    .argus-nav .brand-name { font-size:2.2em; }
+    .compare-grid { grid-template-columns:1fr; }
+}
+@media (max-width:700px) {
+    .page-header { padding:28px 20px 24px; }
+    main { padding:20px 16px 40px; }
+    .argus-nav { padding:14px 16px; }
+    .picker select { min-width:100%; }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="argus-nav">
+    <a class="brand" href="index.html">
+        <span class="brand-emoji">🌊</span>
+        <span class="brand-text">
+            <span class="brand-name"><span style="color:#0d9488">A</span><span style="color:#14b8a6">B</span><span style="color:#06b6d4">Y</span><span style="color:#0891b2">S</span><span style="color:#155e75">S</span></span>
+            <span class="brand-tagline">Acinetobacter baumannii Yielding Surveillance System</span>
+        </span>
+    </a>
+    <div class="links"><a href="index.html">Home</a>
+<a href="pages/mlst.html">MLST</a>
+<a href="pages/capsule.html">Capsule</a>
+<a href="master.html">Master</a>
+<a href="pages/amr.html">AMR</a>
+<a href="pages/vfdb.html">Virulence</a>
+<a href="pages/plasmid.html">Plasmid</a>
+<a href="statistics.html">Statistics</a>
+<a href="geography.html">Geography</a>
+<a href="trends.html">Trends</a>
+<a href="compare.html" class="active">Compare</a>
+<a href="lineages.html">Lineages</a>
+<a href="downloads.html">Downloads</a>
+<a href="manual.html">CLI Manual</a>
+<a href="about.html">About</a></div>
+</nav>
+
+<header class="page-header">
+    <h1>⚖️ Compare</h1>
+    <div class="subtitle">Pick any two groups — clones, STs, KL types, countries, sources, years — and see them side by side.</div>
+    <div class="stat-row" id="stat-row"></div>
+</header>
+
+<main>
+
+    <div class="controls">
+        <label class="picker">
+            <span>Compare by</span>
+            <select id="mode-select"></select>
+        </label>
+        <label class="picker">
+            <span>Group A</span>
+            <select id="a-select"></select>
+        </label>
+        <label class="picker">
+            <span>Group B</span>
+            <select id="b-select"></select>
+        </label>
+        <button class="swap-btn" id="swap-btn" title="Swap A and B">⇄ Swap</button>
+    </div>
+
+    <div class="compare-grid" id="compare-grid">
+        <div class="empty-state"><div class="icon">⏳</div><div>Loading comparison data…</div></div>
+    </div>
+
+    <div class="note-block">
+        <strong>📊 How to read this comparison</strong>
+        <p>Both groups are aggregated across every typing layer. <strong>N</strong> is the number of
+        genomes in that group. Percentages in the top-lists are computed within each group's typed
+        genomes for that layer. IC assignment follows Pasteur MLST; KL/OCL typing uses
+        <strong>Kaptive 3</strong> (Stanton TD, Holt KE, Wyres KL et al. <em>Microb Genom</em> 2025;11(6):001428);
+        carbapenemase families are detected from the AMR gene layer (intrinsic
+        <em>bla<sub>OXA-51-like</sub></em> excluded). Small groups (N &lt; 30) can have noisy
+        percentages; treat those as directional rather than definitive.</p>
+    </div>
+
+</main>
+
+<style>
+/* ── Comprehensive footer v1 (SAURUS layout, teal/white) ── */
+.argus-footer{background:linear-gradient(160deg,#042f2e 0%,#0a1628 100%);color:#a7f3d0;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}
+.argus-footer a{color:#cbd5e1;text-decoration:none;}
+.argus-footer .sf-star{display:inline-block;background:rgba(13,148,136,0.15);border:1px solid rgba(94,234,212,0.35);color:#5eead4;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}
+.argus-footer .sf-star:hover{background:rgba(13,148,136,0.3);}
+.sf-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+.sf-grid{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}
+.sf-logo{font-size:1.55em;font-weight:900;color:#5eead4;letter-spacing:1.5px;margin-bottom:10px;}
+.sf-fullname{color:#e2e8f0;font-weight:600;line-height:1.5;margin-bottom:12px;}
+.sf-mission{color:#94a3b8;margin-bottom:12px;}
+.sf-mission em{color:#cbd5e1;font-style:italic;}
+.sf-affil{color:#64748b;font-size:0.92em;margin-bottom:14px;}
+.sf-head{color:#5eead4;font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(94,234,212,0.2);}
+.sf-col ul{list-style:none;margin:0;padding:0;}
+.sf-col li{margin-bottom:9px;}
+.sf-col a{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}
+.sf-col a:hover{color:#5eead4;border-bottom-color:#5eead4;}
+.sf-band{background:rgba(255,255,255,0.03);border-top:1px solid rgba(94,234,212,0.12);padding:15px 0;}
+.sf-band strong{color:#5eead4;font-weight:800;}
+.sf-band a{color:#5eead4;text-decoration:none;font-weight:600;}
+.sf-band a:hover{text-decoration:underline;}
+.sf-bottom{border-top:1px solid rgba(94,234,212,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}
+.sf-legal{color:#64748b;font-size:0.9em;}
+.sf-legal a{color:#94a3b8;text-decoration:none;}
+.sf-legal a:hover{color:#5eead4;}
+.sf-argus{color:var(--gold);font-weight:800;}
+@media (max-width:900px){.sf-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.sf-grid{grid-template-columns:1fr;}.sf-bottom{flex-direction:column;text-align:center;}}
+</style>
+<footer class="argus-footer">
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">ABYSS</div>
+        <div class="sf-fullname">Acinetobacter baumannii Yielding Surveillance System</div>
+        <p class="sf-mission">Over 59,000 publicly sequenced <em>A. baumannii</em> genomes —
+        Pasteur MLST, Kaptive&nbsp;3 K-locus/OCL capsule typing, and a curated AMR gene layer,
+        queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/abyss">⭐ Star the ABYSS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">🛠️ Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accession access</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-fsspec">ARGUS-fsspec</a> — stream data bundles from anywhere</li>
+          <li><a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a> — HPC typing pipeline</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">📚 Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle</li>
+          <li><a href="https://pubmlst.org/organisms/acinetobacter-baumannii">PubMLST</a> — Pasteur &amp; Oxford MLST</li>
+          <li><a href="https://github.com/klebgenomics/Kaptive">Kaptive 3</a> — KL/OCL · <em>Microb Genom</em> 2025;11(6):001428</li>
+          <li><a href="https://www.mgc.ac.cn/cgi-bin/VFs/v5main.cgi">VFDB</a> — virulence factors</li>
+          <li><a href="https://cge.food.dtu.dk/services/PlasmidFinder/">PlasmidFinder (CGE)</a> — plasmid replicons</li>
+          <li>Gene annotations: Shelenkov et al. (2024)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">✉️ Cite &amp; Contact</div>
+        <ul>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/abyss/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — ABYSS is an independent, unfunded project, developed and maintained by a single author. Part of the <span class="sf-argus">ARGUS</span> family.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/abyss/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data updated 2026-12-04</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+
+const DATA_URL = 'data/compare_data.json';
+let DATA = null;
+
+const state = {
+    mode: null,
+    a: null,
+    b: null,
+};
+
+// ---------- helpers ----------
+function esc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function shortLabel(s, n) {
+    n = n || 26;
+    s = String(s);
+    return s.length <= n ? s : s.slice(0, n - 1) + '…';
+}
+
+// ---------- pickers ----------
+function renderModeOptions() {
+    const sel = document.getElementById('mode-select');
+    sel.innerHTML = Object.keys(DATA.modes).map(k =>
+        '<option value="' + k + '">' + esc(DATA.modes[k].label) + '</option>'
+    ).join('');
+    sel.addEventListener('change', () => {
+        state.mode = sel.value;
+        state.a = DATA.modes[state.mode].values[0] || null;
+        state.b = DATA.modes[state.mode].values[1] || null;
+        renderValueOptions();
+        render();
+        pushUrl();
+    });
+    state.mode = Object.keys(DATA.modes)[0];
+    sel.value = state.mode;
+}
+
+function renderValueOptions() {
+    const vals = DATA.modes[state.mode].values;
+    if (!state.a || !vals.includes(state.a)) state.a = vals[0];
+    if (!state.b || !vals.includes(state.b)) state.b = vals[1] || vals[0];
+
+    for (const which of ['a', 'b']) {
+        const sel = document.getElementById(which + '-select');
+        sel.innerHTML = vals.map(v =>
+            '<option value="' + esc(v) + '"' + (state[which] === v ? ' selected' : '') + '>' +
+            esc(shortLabel(v, 40)) + '</option>'
+        ).join('');
+        sel.onchange = () => {
+            state[which] = sel.value;
+            render();
+            pushUrl();
+        };
+    }
+}
+
+// ---------- URL sync ----------
+function pushUrl() {
+    const p = new URLSearchParams();
+    p.set('mode', state.mode);
+    p.set('a', state.a);
+    p.set('b', state.b);
+    history.replaceState(null, '', '?' + p.toString());
+}
+
+function readUrl() {
+    const p = new URLSearchParams(location.search);
+    const m = p.get('mode');
+    const a = p.get('a');
+    const b = p.get('b');
+    if (m && DATA.modes[m]) {
+        state.mode = m;
+        document.getElementById('mode-select').value = m;
+    }
+    if (a) state.a = a;
+    if (b) state.b = b;
+}
+
+// ---------- summary cards ----------
+function renderStats() {
+    const row = document.getElementById('stat-row');
+    const modeLabel = DATA.modes[state.mode]?.label || '—';
+    const cards = [
+        { v: modeLabel, l: 'Comparing by' },
+        { v: shortLabel(state.a || '—', 16), l: 'Group A' },
+        { v: shortLabel(state.b || '—', 16), l: 'Group B' },
+        { v: DATA.total_rows.toLocaleString(), l: 'Total genomes' },
+        { v: Object.keys(DATA.modes).length.toString(), l: 'Compare modes' },
+        { v: Object.keys(DATA.profiles[state.mode] || {}).length.toString(), l: 'Values in mode' },
+    ];
+    row.innerHTML = cards.map(c =>
+        '<div class="stat-card"><div class="value">' + esc(c.v) + '</div><div class="label">' + esc(c.l) + '</div></div>'
+    ).join('');
+}
+
+// ---------- bars ----------
+function renderBarList(title, aList, bList) {
+    const combined = {};
+    for (const item of [...aList, ...bList]) {
+        combined[item.value] = Math.max(combined[item.value] || 0, item.pct || 0);
+    }
+    const keys = Object.keys(combined)
+        .sort((x, y) => combined[y] - combined[x])
+        .slice(0, 8);
+
+    if (!keys.length) return '';
+
+    const aMap = Object.fromEntries(aList.map(i => [i.value, i.pct]));
+    const bMap = Object.fromEntries(bList.map(i => [i.value, i.pct]));
+
+    const row = (k, val) =>
+        '<div class="bar-row">' +
+            '<span class="bar-label">' + esc(shortLabel(k, 14)) + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(2, val || 0) + '%;"></div></div>' +
+            '<span class="bar-pct">' + ((val || 0).toFixed(1)) + '%</span>' +
+        '</div>';
+
+    const aRows = keys.map(k => row(k, aMap[k])).join('');
+    const bRows = keys.map(k => row(k, bMap[k])).join('');
+
+    return '<div class="bars-wrap">' +
+        '<h4>' + esc(title) + '</h4>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">' +
+            '<div>' + aRows + '</div>' +
+            '<div>' + bRows + '</div>' +
+        '</div>' +
+    '</div>';
+}
+
+function carbaList(carba) {
+    return Object.entries(carba || {}).map(([value, pct]) => ({ value, pct }));
+}
+
+// ---------- profile card ----------
+function renderCard(value, profile) {
+    if (!profile || profile.n === 0) {
+        return '<div class="compare-card">' +
+            '<h3>' + esc(value) + '</h3>' +
+            '<div class="n-samples">No data available for this group</div>' +
+        '</div>';
+    }
+
+    const yr = profile.year_min && profile.year_max
+        ? profile.year_min + '–' + profile.year_max : '—';
+    const top = (list, k) => (list && list[0]) ? list[0].value : '—';
+
+    const metrics = [
+        ['N genomes', profile.n.toLocaleString()],
+        ['Year range', yr],
+        ['Any AMR gene', profile.amr_any_pct + '%'],
+        ['Any carbapenemase', profile.carba_any_pct + '%'],
+        ['Top IC', top(profile.top_ic)],
+        ['Top ST', top(profile.top_st)],
+        ['Top KL', top(profile.top_kl)],
+        ['Top OCL', top(profile.top_ocl)],
+        ['Top OXA variant', top(profile.top_oxa)],
+        ['Top country', top(profile.top_country)],
+        ['Top source', top(profile.top_source)],
+    ];
+
+    const metricHtml = metrics.map(([k, v]) =>
+        '<div class="metric-row">' +
+            '<span class="metric-label">' + esc(k) + '</span>' +
+            '<span class="metric-value">' + esc(v) + '</span>' +
+        '</div>'
+    ).join('');
+
+    return '<div class="compare-card">' +
+        '<h3>' + esc(value) + '</h3>' +
+        '<div class="n-samples">N = ' + profile.n.toLocaleString() + ' genomes</div>' +
+        metricHtml +
+    '</div>';
+}
+
+function renderBarsSection(aProfile, bProfile) {
+    if (!aProfile || !bProfile || aProfile.n === 0 || bProfile.n === 0) return '';
+    const sections = [
+        ['Top Pasteur STs', aProfile.top_st, bProfile.top_st],
+        ['Top KL types (Kaptive 3)', aProfile.top_kl, bProfile.top_kl],
+        ['Top OXA variants', aProfile.top_oxa, bProfile.top_oxa],
+        ['Carbapenemase carriage', carbaList(aProfile.carba), carbaList(bProfile.carba)],
+        ['Top countries', aProfile.top_country, bProfile.top_country],
+        ['Top isolation sources', aProfile.top_source, bProfile.top_source],
+    ];
+    const html = sections.map(([t, a, b]) => renderBarList(t, a || [], b || [])).join('');
+    if (!html) return '';
+    return '<div class="compare-card" style="grid-column: 1 / -1;">' +
+        '<h3>Layer-by-layer comparison</h3>' +
+        '<div class="n-samples">Shared axes — % within each group\'s typed genomes</div>' +
+        html +
+    '</div>';
+}
+
+// ---------- render ----------
+function render() {
+    renderStats();
+
+    if (!state.mode || !state.a || !state.b || !DATA.profiles[state.mode]) {
+        document.getElementById('compare-grid').innerHTML =
+            '<div class="empty-state" style="grid-column:1/-1;">' +
+            '<div class="icon">⚖️</div><div>Pick two groups to compare</div></div>';
+        return;
+    }
+
+    const aProfile = DATA.profiles[state.mode][state.a];
+    const bProfile = DATA.profiles[state.mode][state.b];
+
+    document.getElementById('compare-grid').innerHTML =
+        renderCard(state.a, aProfile) +
+        renderCard(state.b, bProfile) +
+        renderBarsSection(aProfile, bProfile);
+}
+
+// ---------- swap ----------
+document.getElementById('swap-btn').addEventListener('click', () => {
+    const tmp = state.a;
+    state.a = state.b;
+    state.b = tmp;
+    document.getElementById('a-select').value = state.a;
+    document.getElementById('b-select').value = state.b;
+    render();
+    pushUrl();
+});
+
+// ---------- init ----------
+fetch(DATA_URL)
+    .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+    })
+    .then(data => {
+        DATA = data;
+        renderModeOptions();
+        readUrl();
+        renderValueOptions();
+        render();
+    })
+    .catch(err => {
+        document.getElementById('compare-grid').innerHTML =
+            '<div class="empty-state" style="grid-column:1/-1;">' +
+            '<div class="icon">⚠️</div>' +
+            '<div>Could not load comparison data</div>' +
+            '<div style="margin-top:8px;font-size:0.9em;">' + esc(err.message) + '</div>' +
+            '<div style="margin-top:16px;padding:12px;background:#fef3c7;border-left:4px solid #f59e0b;border-radius:6px;color:#78350f;font-size:0.85em;max-width:600px;margin-left:auto;margin-right:auto;text-align:left;">' +
+            'Serve this page over HTTP, not <code>file://</code>, and make sure ' +
+            '<code>build_compare_data.py</code> has run.<br>' +
+            '<code>cd ~/abyss/docs &amp;&amp; python3 -m http.server 8000</code><br>' +
+            'Then open <code>http://localhost:8000/compare.html</code>' +
+            '</div></div>';
+    });
+
+</script>
+</body>
+</html>

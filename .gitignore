@@ -1,0 +1,22 @@
+# ─── Working data — not part of the published repo ───
+batches/
+merged/
+logs/
+*.py
+*.pyc
+__pycache__/
+*.bak
+*.bak.*
+
+# ─── Editor / OS cruft ───
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+
+.docx
+AB_59160.tsv
+backfill_todo.txt
+ABYSS_MANUSCRIPT.docx 
